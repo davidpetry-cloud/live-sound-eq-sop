@@ -13,7 +13,7 @@
  *
  * The stamp is the file's content, not the commit, so building twice writes
  * the same bytes and the committed pages stay current; npm test fails if they
- * are not. app.js and fonts.css are stamped before the pages, because their own
+ * are not. app.js, listen.js and fonts.css are stamped before the pages, because their own
  * hashes include the stamps inside them. A font's preload in the page and its
  * url() in fonts.css get the same stamp, so the font still downloads once.
  */
@@ -24,13 +24,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
-export const PAGES = ["index.html", "strip.html"];
+export const PAGES = ["index.html", "strip.html", "listen.html"];
 
-/** app.js imports these; the build copies them into public/ from here. */
+/** app.js and listen.js import these; the build copies them into public/ from here. */
 const MODULE_SOURCES = {
   "./src/data.js": "src/data.js",
   "./src/auxes.js": "src/auxes.js",
   "./src/reference.js": "src/reference.js",
+  "./src/listen.js": "src/listen.js",
   "./vendor/attestation-ledger/index.js": "node_modules/attestation-ledger/src/index.js"
 };
 
@@ -68,11 +69,14 @@ export async function stampAssets({ check = false } = {}) {
   const appJs = await stampWith(await readFile(join(PUBLIC, "app.js"), "utf8"), IMPORT, (spec) => MODULE_SOURCES[spec]);
   await update("app.js", appJs);
 
+  const listenJs = await stampWith(await readFile(join(PUBLIC, "listen.js"), "utf8"), IMPORT, (spec) => MODULE_SOURCES[spec]);
+  await update("listen.js", listenJs);
+
   const fontsCss = await stampWith(await readFile(join(PUBLIC, "fonts", "fonts.css"), "utf8"), FONT, (p) => `public/fonts/${p.slice(2)}`);
   await update("fonts/fonts.css", fontsCss);
 
   // Hash these as they should be, which in check mode may not be what is on disk.
-  const fresh = { "public/app.js": appJs, "public/fonts/fonts.css": fontsCss };
+  const fresh = { "public/app.js": appJs, "public/listen.js": listenJs, "public/fonts/fonts.css": fontsCss };
   for (const page of PAGES) {
     await update(page, await stampWith(await readFile(join(PUBLIC, page), "utf8"), ASSET, (p) => `public/${p}`, fresh));
   }

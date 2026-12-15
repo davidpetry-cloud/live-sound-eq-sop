@@ -47,7 +47,7 @@ export const CHECKS = [
     }
   }],
   ["pages ask for versioned assets that serve", async (b) => {
-    for (const page of ["", "strip.html"]) {
+    for (const page of ["", "strip.html", "listen.html"]) {
       const { text } = await get(b, page);
       const refs = [...text.matchAll(/\b(?:href|src)="([^":?]+\.(?:css|js|woff2)(?:\?[^"]*)?)"/g)].map((m) => m[1]);
       assert(refs.length > 2, `${page || "index"}: no stylesheets, scripts or fonts found`);
@@ -63,6 +63,16 @@ export const CHECKS = [
     assert(res.status === 200, `strip.html: ${res.status}`);
     assert(text.includes("Strip simulator"), "strip.html title missing");
     for (const p of ["strip.js", "strip.css"]) {
+      const r = await get(b, p);
+      assert(r.res.status === 200, `${p}: ${r.res.status}`);
+    }
+  }],
+  ["listen page serves", async (b) => {
+    const { res, text } = await get(b, "listen.html");
+    assert(res.status === 200, `listen.html: ${res.status}`);
+    assert(text.includes("Listen to a starting point"), "listen.html title missing");
+    assert(/http-equiv="Content-Security-Policy" content="default-src 'none';/.test(text), "listen.html policy missing");
+    for (const p of ["listen.js", "listen.css", "src/listen.js"]) {
       const r = await get(b, p);
       assert(r.res.status === 200, `${p}: ${r.res.status}`);
     }
