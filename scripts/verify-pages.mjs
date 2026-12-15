@@ -132,15 +132,24 @@ export async function runChecks(base) {
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
-/** Serve public/ with a freshly built api/ from a temp dir, like Pages would. */
+/**
+ * Serve public/ with a freshly built api/ from a temp dir, like Pages would.
+ * public/src/ and public/vendor/ are build output (git-ignored), so they are
+ * served from where `npm run build` copies them from. The check then holds
+ * whether or not a build has run.
+ */
 export async function startLocalServer() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+  const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const root = join(repo, "public");
   const apiDir = await mkdtemp(join(tmpdir(), "eq-sop-api-"));
   await buildApi(apiDir);
   const server = http.createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/, "");
     if (path.includes("..")) return res.writeHead(400).end();
-    const file = path.startsWith("api/") ? join(apiDir, path.slice(4)) : join(root, path || "index.html");
+    const file = path.startsWith("api/") ? join(apiDir, path.slice(4))
+      : path.startsWith("src/") ? join(repo, "src", path.slice(4))
+      : path === "vendor/attestation-ledger/index.js" ? join(repo, "node_modules", "attestation-ledger", "src", "index.js")
+      : join(root, path || "index.html");
     try {
       const body = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);
