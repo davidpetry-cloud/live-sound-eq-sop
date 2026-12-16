@@ -16,7 +16,6 @@ const KEY = {
   expired: "Signed once, but its shelf life has run out. Re-check before use.",
   rejected: "Reviewed by a practitioner and turned down. Kept, not deleted."
 };
-const EDGE = { attested: "var(--att)", proposed: "var(--prop)", expired: "var(--exp)", rejected: "var(--rej)" };
 const ICON = {
   attested: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>',
   proposed: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.6" y="3.6" width="8.8" height="8.8" rx="1.4" transform="rotate(45 8 8)"/></svg>',
@@ -34,7 +33,7 @@ const at = (b, i) => ({ ...b, lf: ends(b.lf)[i], lmD: ends(b.lmD)[i], hmD: ends(
 const isRange = b => ["lf", "lmD", "hmD", "hf"].some(k => typeof b[k] !== "number");
 const db = n => typeof n !== "number" ? String(n).replace(/-/g, "−") : n > 0 ? `+${n} dB` : n === 0 ? "0 dB" : `−${Math.abs(n)} dB`;
 const mark = (status, cls = "") =>
-  `<span class="mark ${cls}" style="--edge:${EDGE[status]}">${ICON[status]}${LABEL[status]}</span>`;
+  `<span class="mark ${cls}" data-edge="${status}">${ICON[status]}${LABEL[status]}</span>`;
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function transition(fn) {
@@ -227,7 +226,7 @@ function cardHTML(ch, status, id, idx) {
   // The same slug the simulator uses for its #channel links.
   const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const tryIt = `<a class="try" href="strip.html#${slug}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 11c2 0 3-4 5-4s2 2 4 2 2-4 3-4"/></svg>Try ${esc(id)} on the strip simulator</a>`;
-  return `<article class="card ${status}" style="--edge:${EDGE[status]}" data-id="${esc(id)}">
+  return `<article class="card ${status}" data-edge="${status}" data-id="${esc(id)}">
     <button class="card-head" type="button" aria-expanded="${open}" aria-controls="${pid}">
       <span class="nm">${esc(ch.name)}${ch.variant ? ` <span class="var">· ${esc(ch.variant)}</span>` : ""}${pad}</span>
       <span class="head-r">${mark(status)}<span class="chev">${CHEV}</span></span>
@@ -276,7 +275,7 @@ function bassNotesHTML() {
       <td>${esc(n.played)}${n.lmReaches ? "" : `<span class="below">Below the LM sweep — LF shelf only</span>`}</td>
     </tr>`).join("");
   const open = state.open.has(r.id);
-  return `<article class="panel notes" id="${r.id}" style="--edge:${EDGE[s]}" aria-labelledby="${r.id}-h">
+  return `<article class="panel notes" id="${r.id}" data-edge="${s}" aria-labelledby="${r.id}-h">
     <div class="panel-top">${mark(s, "sm")}<h3 class="opt-name" id="${r.id}-h">${esc(r.name)}</h3><p class="section-sub">${esc(r.note)}</p></div>
     ${s === "attested" ? "" : `<p class="caution">${ICON[s]}<span><b>Not verified.</b> Test at soundcheck before you dial it in.</span></p>`}
     <details class="why notes-more" data-id="${r.id}"${open ? " open" : ""}>
@@ -287,7 +286,7 @@ function bassNotesHTML() {
         <tbody>${rows}</tbody>
       </table>
       <p class="notes-src">Equal temperament, A4 = 440 Hz. Rounded to 0.1 Hz. Open strings are highlighted.</p>
-      <div class="note" style="--c:var(--b-lm)"><b>${WARN.replace('viewBox', 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox')}One LM per strip</b><p>${esc(r.rule)}</p></div>
+      <div class="note" data-c="lm"><b>${WARN.replace('viewBox', 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox')}One LM per strip</b><p>${esc(r.rule)}</p></div>
       <ol class="steps">${r.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
     </details>
     ${whoSays(r)}
@@ -334,13 +333,13 @@ toggleAllBtn.addEventListener("click", () => {
 function renderFilters() {
   const c = tally(allChannels());
   const tile = (key, n, name, blurb, color, icon = "") =>
-    `<button class="tile" type="button" data-f="${key}" aria-pressed="${state.filter === key}" style="--c:${color}">
+    `<button class="tile" type="button" data-f="${key}" aria-pressed="${state.filter === key}" data-c="${color}">
       <span class="t-name">${icon}${name}</span><b>${n}</b><span class="sr"> — ${blurb}</span></button>`;
   document.getElementById("filters").innerHTML =
-    tile("all", TOTAL, "All", "Every channel", "var(--text)") +
-    ORDER.map(k => tile(k, c[k], LABEL[k], BLURB[k], EDGE[k], ICON[k])).join("");
+    tile("all", TOTAL, "All", "Every channel", "all") +
+    ORDER.map(k => tile(k, c[k], LABEL[k], BLURB[k], k, ICON[k])).join("");
   document.getElementById("key").innerHTML = ORDER.map(k =>
-    `<div><dt style="--c:${EDGE[k]}">${ICON[k]}${LABEL[k]}</dt><dd>${KEY[k]}</dd></div>`).join("");
+    `<div><dt data-c="${k}">${ICON[k]}${LABEL[k]}</dt><dd>${KEY[k]}</dd></div>`).join("");
 }
 /* Update the pressed state in place so keyboard focus stays on the tile. */
 function syncFilters() {
@@ -383,7 +382,7 @@ function renderAuxPanel() {
   const fx = AUX_CONSOLE.fx;
   const buses = BUSES.map(bus => {
     const s = resolveStatus(bus);
-    return `<article class="panel" style="--edge:${EDGE[s]}">
+    return `<article class="panel" data-edge="${s}">
       <div class="panel-top">${mark(s, "sm")}<p class="bus-id">${esc(bus.id.replace(/(\d)/, " $1"))}</p><h3 class="bus-role">${esc(bus.role)}</h3></div>
       <p class="tags"><span class="tag ${bus.fade}">${bus.fade === "pre" ? "Pre-fade" : "Post-fade"}</span><span class="tag">${esc(bus.feeds)}</span></p>
       <ul class="policy">${bus.policy.map(policyItem).join("")}</ul>
@@ -403,9 +402,9 @@ function renderAuxPanel() {
   }).join("");
 
   const ring = MONITOR_RINGOUT, rs = resolveStatus(ring);
-  const ringHTML = `<article class="panel" style="--edge:${EDGE[rs]}">
+  const ringHTML = `<article class="panel" data-edge="${rs}">
     <div class="panel-top">${mark(rs, "sm")}<p class="section-sub">${esc(ring.note)}</p></div>
-    <div class="note" style="--c:var(--exp)"><b>${WARN.replace('viewBox', 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox')}Rule</b><p>${esc(ring.rule)}</p></div>
+    <div class="note" data-c="exp"><b>${WARN.replace('viewBox', 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox')}Rule</b><p>${esc(ring.rule)}</p></div>
     <table class="ring">
       <thead><tr><th scope="col">Frequency</th><th scope="col">Band</th><th scope="col">What it is</th></tr></thead>
       <tbody>${ring.entries.map(e => `<tr><td class="fq">${esc(e.freq)}</td><td class="bd">${esc(e.band)}</td><td>${esc(e.what)}</td></tr>`).join("")}</tbody>
@@ -416,7 +415,7 @@ function renderAuxPanel() {
   const fxCounts = tally(FX_OPTIONS);
   const opts = FX_OPTIONS.map(o => {
     const s = resolveStatus(o);
-    return `<article class="panel" style="--edge:${EDGE[s]}">
+    return `<article class="panel" data-edge="${s}">
       <div class="panel-top">${mark(s, "sm")}<h3 class="opt-name">${esc(o.name)}</h3></div>
       <p class="opt-config">${esc(o.config)}</p>
       <div class="gc"><div class="gains"><b>Gains</b>${esc(o.gains)}</div><div class="costs"><b>Costs</b>${esc(o.costs)}</div></div>

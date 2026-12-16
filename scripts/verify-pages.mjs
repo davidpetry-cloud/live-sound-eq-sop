@@ -77,6 +77,25 @@ export const CHECKS = [
       assert(r.res.status === 200, `${p}: ${r.res.status}`);
     }
   }],
+  ["every page keeps its content security policy", async (b) => {
+    for (const page of ["", "strip.html", "listen.html"]) {
+      const { text } = await get(b, page);
+      const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(text)?.[1];
+      assert(csp, `${page || "index"}: no content security policy`);
+      for (const rule of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "base-uri 'none'", "form-action 'none'", "upgrade-insecure-requests"]) {
+        assert(csp.includes(rule), `${page || "index"}: policy lacks ${rule}`);
+      }
+      assert(!/unsafe|\*/.test(csp), `${page || "index"}: policy has an escape hatch`);
+      assert(text.includes('<meta name="referrer" content="no-referrer">'), `${page || "index"}: referrer policy`);
+    }
+  }],
+  ["security.txt says how to report a problem", async (b) => {
+    const { res, text } = await get(b, ".well-known/security.txt");
+    assert(res.status === 200, `security.txt: ${res.status}`);
+    assert(/^Contact: https:\/\//m.test(text), "no Contact line");
+    const expires = /^Expires: (.+)$/m.exec(text)?.[1];
+    assert(expires && new Date(expires) > new Date(), "security.txt has expired");
+  }],
   ["index lists every file, and each is JSON", async (b) => {
     const { json } = await get(b, "api/index.json");
     assert(json && Array.isArray(json.files) && json.files.length > 0, "api/index.json missing or empty");

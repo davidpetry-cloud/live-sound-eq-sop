@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Strip simulator — Live Sound EQ SOP</title>
 <meta name="description" content="Try a channel's EQ starting point on a simulated Allen &amp; Heath MixWizard WZ3 channel strip, and see the response curve change as you turn each band.">
 <meta name="color-scheme" content="dark light">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#130e0a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#eae0cf" media="(prefers-color-scheme: light)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,8 +15,8 @@
 <link rel="preload" href="fonts/cormorant-garamond-400-700-latin.woff2?v=5d618c46" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/outfit-300-700-latin.woff2?v=92684e4a" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
-<link rel="stylesheet" href="app.css?v=0e19a353">
-<link rel="stylesheet" href="strip.css?v=f0688c2c">
+<link rel="stylesheet" href="app.css?v=38253b3e">
+<link rel="stylesheet" href="strip.css?v=ad686243">
 </head>
 <body class="sim-page">
 <a class="skip" href="#sim">Skip to the simulator</a>
@@ -108,7 +109,7 @@
                   <label for="hf-gain"><span class="sr">HF </span>Gain</label>
                   <output class="val" id="hf-gain-out" for="hf-gain"></output>
                   <input type="range" id="hf-gain" min="-15" max="15" step="1" value="0" aria-describedby="hf-spec">
-                  <span class="ticks gain-ticks" aria-hidden="true"><span style="--p:0">−15</span><span style="--p:.5">0</span><span style="--p:1">+15</span></span>
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
                 </div>
                 <p class="spec" id="hf-spec">Shelf at 12 kHz</p>
                 <p class="was" id="hf-was"></p>
@@ -128,7 +129,7 @@
                   <label for="hm-gain"><span class="sr">HM </span>Gain</label>
                   <output class="val" id="hm-gain-out" for="hm-gain"></output>
                   <input type="range" id="hm-gain" min="-15" max="15" step="1" value="0" aria-describedby="hm-spec">
-                  <span class="ticks gain-ticks" aria-hidden="true"><span style="--p:0">−15</span><span style="--p:.5">0</span><span style="--p:1">+15</span></span>
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
                 </div>
                 <p class="spec" id="hm-spec">Peak or dip, 500 Hz to 15 kHz</p>
                 <p class="was" id="hm-was"></p>
@@ -148,7 +149,7 @@
                   <label for="lm-gain"><span class="sr">LM </span>Gain</label>
                   <output class="val" id="lm-gain-out" for="lm-gain"></output>
                   <input type="range" id="lm-gain" min="-15" max="15" step="1" value="0" aria-describedby="lm-spec">
-                  <span class="ticks gain-ticks" aria-hidden="true"><span style="--p:0">−15</span><span style="--p:.5">0</span><span style="--p:1">+15</span></span>
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
                 </div>
                 <p class="spec" id="lm-spec">Peak or dip, 35 Hz to 1 kHz</p>
                 <p class="was" id="lm-was"></p>
@@ -162,7 +163,7 @@
                   <label for="lf-gain"><span class="sr">LF </span>Gain</label>
                   <output class="val" id="lf-gain-out" for="lf-gain"></output>
                   <input type="range" id="lf-gain" min="-15" max="15" step="1" value="0" aria-describedby="lf-spec">
-                  <span class="ticks gain-ticks" aria-hidden="true"><span style="--p:0">−15</span><span style="--p:.5">0</span><span style="--p:1">+15</span></span>
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
                 </div>
                 <p class="spec" id="lf-spec">Shelf at 80 Hz</p>
                 <p class="was" id="lf-was"></p>
@@ -182,6 +183,6 @@
   </footer>
 </div>
 
-<script defer src="strip.js?v=e45d7a61"></script>
+<script defer src="strip.js?v=3c9b1c7c"></script>
 </body>
 </html>

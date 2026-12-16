@@ -65,7 +65,16 @@ extension type FetchResponse._(JSObject _) implements JSObject {
   external JSPromise<JSAny?> json();
 }
 
+/// An element's inline style, set through the style object. A strict content
+/// security policy forbids style *attributes*, but allows this.
+extension type Style._(JSObject _) implements JSObject {
+  external void setProperty(String name, String value);
+}
+
 extension type Element._(JSObject _) implements JSObject {
+  external Style get style;
+  external Element? get firstElementChild;
+  external Element? get nextElementSibling;
   external set hidden(bool value);
   external set textContent(String value);
   external String get textContent;
@@ -148,13 +157,6 @@ const _icons = {
   Status.rejected:
       '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/></svg>',
 };
-const _edge = {
-  Status.attested: 'var(--att)',
-  Status.proposed: 'var(--prop)',
-  Status.expired: 'var(--exp)',
-  Status.rejected: 'var(--rej)',
-};
-
 class Simulator {
   final List<Channel> channels;
   final String generated;
@@ -262,9 +264,14 @@ class Simulator {
   void _ticks(Element row, Sweep sweep, List<double> marks, Set<double> wide) {
     row.innerHTML = [
       for (final f in marks)
-        '<span class="${wide.contains(f) ? '' : 'minor'}" style="--p:${sweep.position(f).toStringAsFixed(4)}">'
+        '<span class="${wide.contains(f) ? '' : 'minor'}">'
             '${esc(f < 1000 ? '${f.round()}' : '${(f / 1000).round()}k')}</span>'
     ].join();
+    var tick = row.firstElementChild;
+    for (final f in marks) {
+      tick?.style.setProperty('--p', sweep.position(f).toStringAsFixed(4));
+      tick = tick?.nextElementSibling;
+    }
   }
 
   void _choose(Channel c, {required bool announce}) {
@@ -326,7 +333,6 @@ class Simulator {
         : '<p class="sim-range">This record gives a range for '
             '${c.ranges.entries.map((e) => '${e.key} (${esc(e.value)})').join(' and ')}. '
             'The starting point uses the low end, as the channel list draws it.</p>';
-    trust.setAttribute('style', '--edge:${_edge[c.status]}');
     trust.setAttribute('data-status', c.status.name);
     trust.innerHTML = '<span class="mark">${_icons[c.status]}${c.status.label}</span>'
         '<p>$body${esc(asOf)}</p>$reason$ranges';
@@ -373,7 +379,8 @@ class Simulator {
     f.setAttribute('aria-valuetext', formatDb(db));
     // Fill from the centre detent to the knob.
     final p = (db + gainLimitDb) / (2 * gainLimitDb) * 100;
-    f.setAttribute('style', '--a:${math.min(50, p)}%;--b:${math.max(50, p)}%');
+    f.style.setProperty('--a', '${math.min(50, p)}%');
+    f.style.setProperty('--b', '${math.max(50, p)}%');
     _el(outId).innerHTML = '${signed(db)}<span class="u"> dB</span>';
   }
 
@@ -381,7 +388,8 @@ class Simulator {
     final i = '${sweep.indexOf(hz)}';
     if (f.value != i) f.value = i;
     f.setAttribute('aria-valuetext', formatHz(hz));
-    f.setAttribute('style', '--a:0%;--b:${(sweep.indexOf(hz) / sweep.last * 100).toStringAsFixed(2)}%');
+    f.style.setProperty('--a', '0%');
+    f.style.setProperty('--b', '${(sweep.indexOf(hz) / sweep.last * 100).toStringAsFixed(2)}%');
     final (n, u) = splitHz(hz);
     _el(outId).innerHTML = '$n<span class="u"> $u</span>';
   }
