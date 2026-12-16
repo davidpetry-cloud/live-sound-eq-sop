@@ -211,6 +211,6 @@ See [docs/BUILD-NOTES.md](docs/BUILD-NOTES.md) for the full reasoning behind eve
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). The fonts and the Dart runtime in the compiled simulator keep their own licences: see [third-party notices](public/third-party-notices.txt), also served on the site at `/third-party-notices.txt`.
 
 Starting points drawn from live experience, not guarantees. Every room, rig and band is different. Gain first, EQ second, monitors third, house last.
