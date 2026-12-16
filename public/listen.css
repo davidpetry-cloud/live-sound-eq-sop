@@ -1,0 +1,179 @@
+/* Listen page (listen.html). Builds on app.css (tokens, type, masthead,
+   toolbar, marks, footer) and strip.css (picker, trust note, panels, band
+   pills, sliders), and adds only what playing sound needs: the transport,
+   the source and comparison choices, an output meter and band switches.
+
+   The page sets no inline styles (its policy forbids them). Live values
+   such as the meter level arrive as custom properties from the script. */
+
+/* ----- Hearing safety, before anything can play ----- */
+.ls-safety {
+  display: flex; gap: 12px; align-items: flex-start; max-width: 80ch; margin: 0 0 18px;
+  padding: 12px 16px; border: 1px solid var(--ui-edge); border-radius: 14px; background: var(--panel2);
+  font-size: 1rem; line-height: 1.5; color: var(--text);
+}
+.ls-safety svg { flex: none; width: 20px; height: 20px; margin-top: 2px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--prop); }
+
+/* ----- Picker and trust note: the strip simulator's, with its own ids ----- */
+#ls-channel {
+  width: 100%; max-width: 560px; min-height: 48px; padding: 0 40px 0 14px;
+  font: inherit; font-size: 1.125rem; font-weight: 600; letter-spacing: .02em; color: var(--text);
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23cfc3b2' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
+  border: 1px solid var(--ui-edge); border-radius: 12px; appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+[data-mode="light"] #ls-channel, [data-mode="light"] #ls-note {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23574a3d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+#ls-channel option, #ls-channel optgroup, #ls-note option { background: var(--panel); color: var(--text); }
+
+/* The status colour comes from the status, never on its own: the mark
+   always carries its shape and its word. */
+.ls-trust[data-status="attested"] { --edge: var(--att); }
+.ls-trust[data-status="proposed"] { --edge: var(--prop); }
+.ls-trust[data-status="expired"] { --edge: var(--exp); }
+.ls-trust[data-status="rejected"] { --edge: var(--rej); }
+.ls-trust .ic { display: none; }
+.ls-trust[data-status="attested"] .ic-attested,
+.ls-trust[data-status="proposed"] .ic-proposed,
+.ls-trust[data-status="expired"] .ic-expired,
+.ls-trust[data-status="rejected"] .ic-rejected { display: inline; }
+.ls-trust [hidden] { display: none; }
+
+/* ----- Two panels: the player, and the EQ it plays through ----- */
+.ls-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ls-player { display: grid; gap: 16px; align-content: start; }
+
+/* Play is the one big control. It changes its word as well as its icon. */
+.ls-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.ls-play {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 132px; min-height: 52px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 1.125rem; font-weight: 700; letter-spacing: .02em;
+  background: var(--prop); color: var(--bg); border: 1.5px solid var(--prop);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .25), 0 6px 16px -8px var(--prop);
+}
+.ls-play svg { width: 18px; height: 18px; fill: currentColor; }
+.ls-play .i-stop, .ls-play[data-playing="true"] .i-play { display: none; }
+.ls-play[data-playing="true"] .i-stop { display: inline; }
+.ls-play[data-playing="true"] { background: transparent; color: var(--text); border-color: var(--ui-edge); box-shadow: inset 0 2px 5px oklch(0 0 0 / .25); }
+.ls-play:active { translate: 0 1px; }
+.ls-now { font-size: 1rem; color: var(--t2); min-height: 1.5em; flex: 1 1 14rem; }
+
+.ls-field { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.ls-field legend { padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; color: var(--t2); }
+.ls-note { font-size: 0.9375rem; line-height: 1.45; color: var(--t2); }
+.ls-note:empty { display: none; }
+.ls-hint { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--t2); }
+
+/* A/B: two halves of one switch, each a 44px target. */
+.ls-seg { display: inline-grid; grid-template-columns: 1fr 1fr; width: fit-content; border: 1px solid var(--ui-edge); border-radius: 12px; overflow: hidden; }
+.ls-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ls-seg label {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  font-weight: 600; color: var(--t2); cursor: pointer; background: transparent;
+}
+.ls-seg label + input + label { border-left: 1px solid var(--ui-edge); }
+.ls-seg label::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; }
+.ls-seg input:checked + label { background: var(--panel2); color: var(--text); box-shadow: inset 0 -3px 0 var(--prop); }
+.ls-seg input:checked + label::before { background: var(--prop); border-color: var(--prop); }
+.ls-seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 10px; }
+
+.ls-check, .ls-radio { display: flex; align-items: flex-start; gap: 10px; }
+.ls-check input, .ls-radio input, .ls-band input {
+  flex: none; width: 22px; height: 22px; margin: 11px 0 0; accent-color: var(--prop); cursor: pointer;
+}
+.ls-check label, .ls-radio label { min-height: 44px; padding: 10px 0 4px; font-weight: 500; color: var(--text); cursor: pointer; }
+.ls-source { display: grid; gap: 2px; }
+.ls-sub { display: grid; gap: 6px; margin: 0 0 8px 32px; padding: 10px 12px; border-left: 2px solid var(--line); }
+.ls-sub[hidden] { display: none; }
+.ls-sub-label { font-size: 0.9375rem; font-weight: 600; color: var(--t2); }
+#ls-note {
+  min-height: 44px; max-width: 100%; padding: 0 40px 0 12px; font: inherit; font-weight: 600; color: var(--text);
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23cfc3b2' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+  border: 1px solid var(--ui-edge); border-radius: 10px; appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+#ls-file { max-width: 100%; min-height: 44px; font: inherit; font-size: 0.9375rem; color: var(--t2); }
+#ls-file::file-selector-button {
+  min-height: 40px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--ui-edge); border-radius: 10px;
+  background: var(--panel2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+
+/* ----- Volume and the output meter ----- */
+.ls-level { padding-top: 14px; border-top: 1px dashed var(--line); }
+.ls-vol { --c: var(--prop); }
+.ls-meter-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.5em; align-items: center; gap: 4px 12px; margin-top: 6px; }
+.ls-meter-label { font-size: 1rem; font-weight: 500; color: var(--t2); }
+/* Safe, warm and hot zones, like a desk's LEDs, with the dB steps marked so
+   the reading never rests on colour alone. */
+.ls-meter {
+  --level: 0; --hold: 0;
+  position: relative; height: 14px; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--ui-edge); background: var(--panel2);
+}
+.ls-meter::after {
+  /* tick marks at −48, −36, −24, −12 and −3 dBFS */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(20% - 1px), var(--line) calc(20% - 1px) 20%, transparent 20%),
+    linear-gradient(to right, transparent calc(40% - 1px), var(--line) calc(40% - 1px) 40%, transparent 40%),
+    linear-gradient(to right, transparent calc(60% - 1px), var(--line) calc(60% - 1px) 60%, transparent 60%),
+    linear-gradient(to right, transparent calc(80% - 1px), var(--ui-edge) calc(80% - 1px) 80%, transparent 80%),
+    linear-gradient(to right, transparent calc(95% - 1px), var(--ui-edge) calc(95% - 1px) 95%, transparent 95%);
+}
+.ls-meter-fill {
+  /* The zones stay put; the level uncovers them from the left. */
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, var(--att) 0 80%, var(--prop) 80% 95%, var(--exp) 95%);
+  clip-path: inset(0 calc((1 - var(--level)) * 100%) 0 0);
+}
+.ls-meter-hold {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--hold) * 100% - 2px); width: 2px; background: var(--text);
+}
+.ls-meter[data-zone] .ls-meter-hold { opacity: 1; }
+.ls-peak { font-variant-numeric: tabular-nums lining-nums; font-weight: 600; font-size: 1.0625rem; text-align: right; color: var(--text); }
+.ls-meter[data-zone="hot"] ~ .ls-peak { color: var(--exp); }
+.ls-limit {
+  grid-column: 2 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px;
+  font-size: 0.8125rem; font-weight: 800; letter-spacing: .1em; color: var(--exp);
+}
+.ls-limit[hidden] { display: none; }
+.ls-limit svg { width: 14px; height: 14px; }
+
+/* ----- The EQ panel ----- */
+.ls-plot { margin: 12px 0 8px; }
+#ls-curve { display: block; width: 100%; height: auto; aspect-ratio: 600 / 220; overflow: hidden; }
+#ls-curve .g-minor { stroke: var(--line); stroke-width: 1; }
+#ls-curve .g-major { stroke: var(--ui-edge); stroke-width: 1; }
+#ls-curve .g-zero { stroke: var(--ui-edge); stroke-width: 1.25; }
+#ls-curve .ax { fill: var(--t2); font-family: var(--body); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+#ls-curve .c-start, .sim-legend .lg-start { fill: none; stroke: var(--t3); stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#ls-curve .c-live { fill: none; stroke: var(--prop); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#ls-curve .c-note, .sim-legend .lg-note { stroke: var(--b-hf); stroke-width: 2; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.sim-legend li[hidden] { display: none; }
+.ls-curve-desc { margin-top: 10px; font-size: 1rem; line-height: 1.5; color: var(--text); }
+
+.ls-bands .sim-console-top { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ls-h3 { font-size: 1.0625rem; font-weight: 600; color: var(--text); }
+.ls-switches .knob { padding: 8px 0; align-items: start; }
+.ls-band { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ls-band label { min-height: 44px; padding: 9px 0 4px; cursor: pointer; line-height: 1.4; }
+.ls-band-name { font-weight: 600; color: var(--text); }
+.ls-band-desc { display: block; font-size: 0.9375rem; color: var(--t2); font-variant-numeric: tabular-nums lining-nums; }
+.ls-band input:disabled, .ls-band input:disabled + label { cursor: not-allowed; }
+.ls-band input:disabled + label .ls-band-name { color: var(--t2); }
+#ls-all:disabled { opacity: .55; cursor: default; }
+
+@media (max-width: 56.1875em) {
+  .ls-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40em) {
+  .ls-sub { margin-left: 8px; }
+  .ls-seg { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-play:active { translate: none; }
+}
+@media print {
+  .ls-player, .ls-safety, .ls-bands .sim-console-top, #ls-all { display: none !important; }
+}

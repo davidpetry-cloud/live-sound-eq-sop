@@ -47,7 +47,7 @@ export const CHECKS = [
     }
   }],
   ["pages ask for versioned assets that serve", async (b) => {
-    for (const page of ["", "strip.html"]) {
+    for (const page of ["", "strip.html", "listen.html"]) {
       const { text } = await get(b, page);
       const refs = [...text.matchAll(/\b(?:href|src)="([^":?]+\.(?:css|js|woff2)(?:\?[^"]*)?)"/g)].map((m) => m[1]);
       assert(refs.length > 2, `${page || "index"}: no stylesheets, scripts or fonts found`);
@@ -63,6 +63,16 @@ export const CHECKS = [
     assert(res.status === 200, `strip.html: ${res.status}`);
     assert(text.includes("Strip simulator"), "strip.html title missing");
     for (const p of ["strip.js", "strip.css"]) {
+      const r = await get(b, p);
+      assert(r.res.status === 200, `${p}: ${r.res.status}`);
+    }
+  }],
+  ["listen page serves", async (b) => {
+    const { res, text } = await get(b, "listen.html");
+    assert(res.status === 200, `listen.html: ${res.status}`);
+    assert(text.includes("Listen to a starting point"), "listen.html title missing");
+    assert(/http-equiv="Content-Security-Policy" content="default-src 'none';/.test(text), "listen.html policy missing");
+    for (const p of ["listen.js", "listen.css", "src/listen.js"]) {
       const r = await get(b, p);
       assert(r.res.status === 200, `${p}: ${r.res.status}`);
     }
@@ -122,15 +132,24 @@ export async function runChecks(base) {
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
-/** Serve public/ with a freshly built api/ from a temp dir, like Pages would. */
+/**
+ * Serve public/ with a freshly built api/ from a temp dir, like Pages would.
+ * public/src/ and public/vendor/ are build output (git-ignored), so they are
+ * served from where `npm run build` copies them from. The check then holds
+ * whether or not a build has run.
+ */
 export async function startLocalServer() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+  const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const root = join(repo, "public");
   const apiDir = await mkdtemp(join(tmpdir(), "eq-sop-api-"));
   await buildApi(apiDir);
   const server = http.createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/, "");
     if (path.includes("..")) return res.writeHead(400).end();
-    const file = path.startsWith("api/") ? join(apiDir, path.slice(4)) : join(root, path || "index.html");
+    const file = path.startsWith("api/") ? join(apiDir, path.slice(4))
+      : path.startsWith("src/") ? join(repo, "src", path.slice(4))
+      : path === "vendor/attestation-ledger/index.js" ? join(repo, "node_modules", "attestation-ledger", "src", "index.js")
+      : join(root, path || "index.html");
     try {
       const body = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(body);

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<title>Listen to a starting point — Live Sound EQ SOP</title>
+<meta name="description" content="Hear a channel's EQ starting point: pink noise, a bass note or your own file through the same filters the channel cards draw, with a fair, level-matched comparison against flat.">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#130e0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eae0cf" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js?v=9d9d36ff"></script>
+<link rel="preload" href="fonts/cormorant-garamond-400-700-latin.woff2?v=5d618c46" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/outfit-300-700-latin.woff2?v=92684e4a" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
+<link rel="stylesheet" href="app.css?v=0e19a353">
+<link rel="stylesheet" href="strip.css?v=f0688c2c">
+<link rel="stylesheet" href="listen.css?v=7ad413ba">
+</head>
+<body class="sim-page">
+<a class="skip" href="#listen">Skip to the player</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">FOH practice <span aria-hidden="true">·</span> Allen &amp; Heath MixWizard WZ3</p>
+    <h1><span class="h1-lead">Listen</span> to a starting point</h1>
+    <p class="sub">Pick a channel and hear its EQ starting point, then switch to flat and back. Both are set to the same loudness, so you hear the shape and not just “louder”. Nothing plays until you press Play, and a file you choose never leaves this page.</p>
+  </div>
+  <svg class="frieze" width="100%" height="30" aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="none">
+    <defs>
+      <pattern id="wave" width="160" height="40" patternUnits="userSpaceOnUse">
+        <path class="w1" d="M0 26 C 30 26 40 8 80 8 S 130 26 160 26"/>
+        <path class="w2" d="M0 14 C 30 14 40 32 80 32 S 130 14 160 14"/>
+        <path class="w3" d="M0 20 C 20 20 30 12 40 12 S 60 28 80 28 S 100 12 120 12 S 140 20 160 20"/>
+        <circle class="w4" cx="80" cy="20" r="2.2"/>
+        <circle class="w4" cx="0" cy="20" r="2.2"/>
+        <circle class="w4" cx="160" cy="20" r="2.2"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="40" fill="url(#wave)"/>
+  </svg>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <a class="sim-back" href="./">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Channel list
+    </a>
+    <button class="theme-btn" id="mode" type="button">
+      <svg class="i-sun" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>
+      <svg class="i-moon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2z"/></svg>
+      <span id="modeLabel">Light theme</span>
+    </button>
+  </div>
+
+  <main id="listen" tabindex="-1">
+    <noscript><p class="sim-msg">The player needs JavaScript. The <a href="./">channel list</a> works without it.</p></noscript>
+
+    <div id="ls-body" hidden>
+      <p class="ls-safety" role="note">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>
+        <span><strong>Turn your device down before you press Play,</strong> and lower still on headphones. The page starts quiet, and a hard ceiling stops anything from going over −1 dBFS.</span>
+      </p>
+
+      <section class="sim-pick" aria-label="Channel">
+        <label class="sim-pick-label" for="ls-channel">Channel</label>
+        <select id="ls-channel" aria-describedby="ls-trust-text"></select>
+        <div class="sim-trust ls-trust" id="ls-trust" data-status="proposed">
+          <span class="mark">
+            <svg class="ic ic-attested" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+            <svg class="ic ic-proposed" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.6" y="3.6" width="8.8" height="8.8" rx="1.4" transform="rotate(45 8 8)"/></svg>
+            <svg class="ic ic-expired" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8.4M8 11h.01"/></svg>
+            <svg class="ic ic-rejected" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/></svg>
+            <span id="ls-mark-label">Proposed</span>
+          </span>
+          <p id="ls-trust-text"></p>
+          <details class="sim-why" id="ls-why" hidden>
+            <summary>Why it was proposed</summary>
+            <p id="ls-why-text"></p>
+          </details>
+          <p class="sim-range" id="ls-range" hidden></p>
+        </div>
+      </section>
+
+      <div class="sim-grid ls-grid">
+        <section class="sim-panel ls-player" aria-labelledby="ls-player-h">
+          <h2 class="sim-h" id="ls-player-h">Hear it</h2>
+
+          <div class="ls-transport">
+            <button class="ls-play" type="button" id="ls-play">
+              <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 3.5v11l9-5.5z"/></svg>
+              <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="1.5"/></svg>
+              <span id="ls-play-label">Play</span>
+            </button>
+            <p class="ls-now" id="ls-now" role="status">Stopped.</p>
+          </div>
+
+          <fieldset class="ls-field">
+            <legend>Hear</legend>
+            <div class="ls-seg">
+              <input type="radio" name="ls-path" id="ls-path-eq" value="eq" checked>
+              <label for="ls-path-eq">Starting point</label>
+              <input type="radio" name="ls-path" id="ls-path-flat" value="flat">
+              <label for="ls-path-flat">Flat</label>
+            </div>
+            <div class="ls-check">
+              <input type="checkbox" id="ls-match" checked aria-describedby="ls-match-note">
+              <label for="ls-match">Match loudness</label>
+            </div>
+            <p class="ls-note" id="ls-match-note"></p>
+          </fieldset>
+
+          <fieldset class="ls-field">
+            <legend>Source</legend>
+            <div class="ls-source">
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-pink" value="pink" checked>
+                <label for="ls-src-pink">Pink noise <span class="ls-hint">every octave at the same level, the way the room is tuned</span></label>
+              </div>
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-note" value="note">
+                <label for="ls-src-note">A bass note <span class="ls-hint">from the bass note finder</span></label>
+              </div>
+              <div class="ls-sub" id="ls-note-box">
+                <label class="ls-sub-label" for="ls-note">Note</label>
+                <select id="ls-note" aria-describedby="ls-note-info"></select>
+                <p class="ls-note" id="ls-note-info"></p>
+              </div>
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-file" value="file">
+                <label for="ls-src-file">Your own recording <span class="ls-hint">played here, never uploaded</span></label>
+              </div>
+              <div class="ls-sub" id="ls-file-box">
+                <label class="ls-sub-label" for="ls-file">Audio file</label>
+                <input type="file" id="ls-file" accept="audio/*" aria-describedby="ls-file-info">
+                <p class="ls-note" id="ls-file-info">WAV, MP3 or M4A, up to 60 MB. It is read by your browser and stays on this device.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="ls-field ls-level">
+            <div class="ctl ls-vol">
+              <label for="ls-vol">Volume</label>
+              <output class="val" id="ls-vol-out" for="ls-vol"></output>
+              <input type="range" id="ls-vol" min="-60" max="-6" step="1" value="-30" aria-describedby="ls-vol-note">
+            </div>
+            <p class="ls-note" id="ls-vol-note">Set it here, then use your device volume. Top of this range is −6 dB.</p>
+
+            <div class="ls-meter-row">
+              <span class="ls-meter-label" id="ls-meter-label">Output</span>
+              <div class="ls-meter" id="ls-meter" role="meter" aria-labelledby="ls-meter-label" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" aria-valuetext="Silent">
+                <span class="ls-meter-fill" id="ls-meter-fill"></span>
+                <span class="ls-meter-hold" id="ls-meter-hold"></span>
+              </div>
+              <output class="ls-peak" id="ls-peak">−∞</output>
+              <span class="ls-limit" id="ls-limit" hidden>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h12M2 11h12"/></svg>AT CEILING, TURN DOWN
+              </span>
+            </div>
+            <p class="ls-note" id="ls-rate"></p>
+          </div>
+        </section>
+
+        <section class="sim-panel ls-bands" aria-labelledby="ls-bands-h">
+          <h2 class="sim-h" id="ls-bands-h">What the EQ does</h2>
+          <div class="ls-plot">
+            <svg id="ls-curve" width="100%" height="220" viewBox="0 0 600 220" fill="none" role="img" aria-labelledby="ls-bands-h ls-curve-desc" focusable="false" preserveAspectRatio="none"></svg>
+          </div>
+          <ul class="sim-legend">
+            <li><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-live" d="M1 4h26"/></svg>What you hear</li>
+            <li id="ls-legend-full"><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-start" d="M1 4h26"/></svg>Full starting point</li>
+            <li id="ls-legend-note" hidden><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-note" d="M14 0v8"/></svg><span id="ls-legend-note-text">Note</span></li>
+          </ul>
+          <p class="ls-curve-desc" id="ls-curve-desc"></p>
+
+          <div class="sim-console-top">
+            <h3 class="ls-h3" id="ls-sw-h">Switch bands in and out</h3>
+            <button class="ghost" type="button" id="ls-all">All bands in</button>
+          </div>
+          <ol class="knobs ls-switches" aria-labelledby="ls-sw-h">
+            <li class="knob hpf"><span class="pill" aria-hidden="true">HPF</span>
+              <div class="ls-band"><input type="checkbox" id="ls-b-hpf" aria-describedby="ls-d-hpf"><label for="ls-b-hpf"><span class="sr">HPF </span><span class="ls-band-name">High-pass filter</span> <span class="ls-band-desc" id="ls-d-hpf"></span></label></div></li>
+            <li class="knob hf"><span class="pill" aria-hidden="true">HF</span>
+              <div class="ls-band"><input type="checkbox" id="ls-b-hf" aria-describedby="ls-d-hf"><label for="ls-b-hf"><span class="sr">HF </span><span class="ls-band-name">High shelf</span> <span class="ls-band-desc" id="ls-d-hf"></span></label></div></li>
+            <li class="knob hm"><span class="pill" aria-hidden="true">HM</span>
+              <div class="ls-band"><input type="checkbox" id="ls-b-hm" aria-describedby="ls-d-hm"><label for="ls-b-hm"><span class="sr">HM </span><span class="ls-band-name">High mid</span> <span class="ls-band-desc" id="ls-d-hm"></span></label></div></li>
+            <li class="knob lm"><span class="pill" aria-hidden="true">LM</span>
+              <div class="ls-band"><input type="checkbox" id="ls-b-lm" aria-describedby="ls-d-lm"><label for="ls-b-lm"><span class="sr">LM </span><span class="ls-band-name">Low mid</span> <span class="ls-band-desc" id="ls-d-lm"></span></label></div></li>
+            <li class="knob lf"><span class="pill" aria-hidden="true">LF</span>
+              <div class="ls-band"><input type="checkbox" id="ls-b-lf" aria-describedby="ls-d-lf"><label for="ls-b-lf"><span class="sr">LF </span><span class="ls-band-name">Low shelf</span> <span class="ls-band-desc" id="ls-d-lf"></span></label></div></li>
+          </ol>
+          <p class="sim-fine">Switch one band out to hear what it was doing. A flat band does nothing, so it can't be switched. To change the values themselves, <a id="ls-strip" href="strip.html">open this channel in the strip simulator</a>.</p>
+          <p class="sim-fine">These are the console's EQ curves, computed the way the channel cards draw them. A browser can't be the WZ3's analogue circuit, your mic or your PA, so learn the shape here and let the room decide.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>Allen &amp; Heath MixWizard WZ3 16:2 and 12:2.</strong> ZED consoles differ — they have a 100 Hz HPF and a different EQ layout.</p>
+    <p>What you play stays on this device. Nothing is recorded, saved or sent.</p>
+    <p class="foot-links"><a href="./">Channel list</a> <span aria-hidden="true">·</span> <a href="strip.html">Strip simulator</a> <span aria-hidden="true">·</span> <a href="api/channels.json">Channel data as JSON</a> <span aria-hidden="true">·</span> <a href="https://github.com/davidpetry-cloud/live-sound-eq-sop">Source on GitHub</a></p>
+  </footer>
+</div>
+
+<script type="module" src="listen.js?v=1b2e32d4"></script>
+</body>
+</html>
