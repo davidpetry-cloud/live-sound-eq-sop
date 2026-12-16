@@ -25,4 +25,9 @@ The principle: layered security, stronger than most people think necessary, and 
 - A `/.well-known/security.txt` file.
 - An automated check that every page keeps the policy.
 
+## Working practices
+
+- **Check before calling it ready.** Look at the result of the automated checks on a pull request before calling it ready, and run the tests both with and without build output, because the checks run without a build.
+- **Verify the numbers.** Check any number David relies on (contrast, dB, SPL, timing) with Wolfram, and keep a human approving anything sent or published.
+
 How to report a problem privately: see `SECURITY.md`.
