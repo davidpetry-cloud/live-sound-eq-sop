@@ -784,3 +784,20 @@
     #auxPanel[hidden] { display: block !important; }
   }
 }
+
+/* ===== Colours set by attribute =====
+   Status and band colours reach the page as data-edge / data-c / data-status
+   attributes, not inline styles, so a strict content security policy can
+   forbid inline styles outright. Unlayered, so they win over the component
+   defaults above, as the inline styles did. */
+[data-edge="attested"], .sim-trust[data-status="attested"] { --edge: var(--att); }
+[data-edge="proposed"], .sim-trust[data-status="proposed"] { --edge: var(--prop); }
+[data-edge="expired"],  .sim-trust[data-status="expired"]  { --edge: var(--exp); }
+[data-edge="rejected"], .sim-trust[data-status="rejected"] { --edge: var(--rej); }
+[data-c="all"]      { --c: var(--text); }
+[data-c="attested"] { --c: var(--att); }
+[data-c="proposed"] { --c: var(--prop); }
+[data-c="expired"]  { --c: var(--exp); }
+[data-c="rejected"] { --c: var(--rej); }
+[data-c="lm"]       { --c: var(--b-lm); }
+[data-c="exp"]      { --c: var(--exp); }
