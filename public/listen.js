@@ -569,11 +569,6 @@ modeBtn.addEventListener("click", () => {
   try { localStorage.setItem("eq-sop-theme", next); } catch (e) { /* private mode */ }
   applyMode(next);
 });
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
-  let saved = null;
-  try { saved = localStorage.getItem("eq-sop-theme"); } catch (err) { /* private mode */ }
-  if (!saved) applyMode(e.matches ? "light" : "dark");
-});
 
 /* ---------- Start ---------- */
 applyMode(document.documentElement.getAttribute("data-mode") || "dark");

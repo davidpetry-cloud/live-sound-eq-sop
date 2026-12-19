@@ -36,7 +36,6 @@ extension type Window._(JSObject _) implements JSObject {
   external Location get location;
   external History get history;
   external Storage get localStorage;
-  external MediaQueryList matchMedia(String query);
   external void addEventListener(String type, JSFunction listener);
 }
 
@@ -53,11 +52,6 @@ extension type History._(JSObject _) implements JSObject {
 extension type Storage._(JSObject _) implements JSObject {
   external String? getItem(String key);
   external void setItem(String key, String value);
-}
-
-extension type MediaQueryList._(JSObject _) implements JSObject {
-  external bool get matches;
-  external void addEventListener(String type, JSFunction listener);
 }
 
 extension type FetchResponse._(JSObject _) implements JSObject {
@@ -529,7 +523,7 @@ class Simulator {
   }
 }
 
-// ---- Theme: follows the device until the person chooses ------------------
+// ---- Theme: dark unless the person chooses light --------------------------
 // The same rule and storage key as the channel list, so a choice carries over.
 
 class Theme {
@@ -546,13 +540,6 @@ class Theme {
         window.localStorage.setItem('eq-sop-theme', next);
       } catch (_) {}
       _apply(next);
-    }).toJS);
-    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', ((JSObject e) {
-      String? saved;
-      try {
-        saved = window.localStorage.getItem('eq-sop-theme');
-      } catch (_) {}
-      if (saved == null) _apply(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     }).toJS);
   }
 
