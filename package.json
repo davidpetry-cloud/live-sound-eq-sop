@@ -20,7 +20,7 @@
     "attestation-ledger": "^0.1.2"
   },
   "devDependencies": {
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "live-sound",
