@@ -361,6 +361,41 @@
   }
   .result { font-size: 1rem; color: var(--t2); margin: 4px 0 6px; min-height: 1.6em; }
 
+  /* ----- Page menu: the same row on every page, current page marked ----- */
+  .pagenav {
+    margin: 0 0 18px;
+    & ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    & a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+      border: 1px solid var(--ui-edge); border-radius: 999px; background: var(--panel);
+      color: var(--t2); font-size: 0.9375rem; font-weight: 500; text-decoration: none;
+      &:hover { color: var(--text); background: var(--panel2); }
+      &[aria-current="page"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    }
+  }
+
+  /* ----- Jump buttons: one tap to a group; a way back after it ----- */
+  .jump {
+    margin: 18px 0 22px; scroll-margin-top: 12px;
+    &:focus { outline: none; }
+    &[hidden] { display: none; }
+    & .jump-h { font-size: 0.9375rem; font-weight: 600; color: var(--t2); margin: 0 0 8px; }
+    & ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    & a {
+      display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 0 16px; align-content: center;
+      border: 1px solid var(--ui-edge); border-radius: 999px; background: var(--panel);
+      color: var(--text); font-size: 1rem; font-weight: 600; text-decoration: none;
+      &:hover { background: var(--panel2); }
+      & small { font-size: 0.875rem; font-weight: 500; color: var(--t2); }
+    }
+  }
+  .to-top {
+    display: flex; align-items: center; justify-content: flex-end; min-height: 44px; margin-top: 10px;
+    color: var(--t2); font-size: 0.9375rem; font-weight: 500;
+    &:hover { color: var(--text); }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
   /* ----- Category banners ----- */
   .group-h {
     position: sticky; top: 0; z-index: 3;
@@ -779,7 +814,7 @@
   @media print {
     body { padding: 0; }
     .masthead { background: none; padding-top: 0; }
-    .masthead::before, .frieze, .toolbar, .ledger, .findbar, .result, .skip, .chev { display: none !important; }
+    .masthead::before, .frieze, .toolbar, .pagenav, .jump, .to-top, .ledger, .findbar, .result, .skip, .chev { display: none !important; }
     .prov[hidden] { display: block !important; }
     .card, .panel { break-inside: avoid; box-shadow: none; }
     #auxPanel[hidden] { display: block !important; }

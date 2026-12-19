@@ -45,10 +45,14 @@ describe("strip simulator", () => {
     expect(order).toEqual(["hpf", "hf", "hm", "lm", "lf"]);
   });
 
-  it("has a button in the channel list's header, and a footer link", async () => {
+  it("has a button in the channel list's header, a menu entry and a footer link", async () => {
     const html = await read("public/index.html");
     const header = html.slice(html.indexOf('<header class="masthead">'), html.indexOf("</header>"));
     expect(header).toContain('<a class="cta" href="strip.html">');
-    expect(html.match(/href="strip\.html"/g)).toHaveLength(2);
+    expect(header).toContain('<li><a href="strip.html">Strip simulator</a></li>');
+    const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
+    expect(footer).toContain('<a href="strip.html">Strip simulator</a>');
+    // The page menu, the header button and the footer link: no others.
+    expect(html.match(/href="strip\.html"/g)).toHaveLength(3);
   });
 });
