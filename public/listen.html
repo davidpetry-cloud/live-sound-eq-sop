@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
 <link rel="stylesheet" href="app.css?v=74a3f3c5">
 <link rel="stylesheet" href="strip.css?v=c9153284">
-<link rel="stylesheet" href="listen.css?v=7ad413ba">
+<link rel="stylesheet" href="listen.css?v=2e00a4d7">
 </head>
 <body class="sim-page">
 <a class="skip" href="#listen">Skip to the player</a>
@@ -61,6 +61,48 @@
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>
         <span><strong>Turn your device down before you press Play,</strong> and lower still on headphones. The page starts quiet, and a hard ceiling stops anything from going over −1 dBFS.</span>
       </p>
+
+      <section class="sim-panel ls-guide" aria-labelledby="ls-guide-h">
+        <h2 class="sim-h" id="ls-guide-h">How to use this page</h2>
+        <p class="ls-guide-lead">Hear what a channel's EQ starting point does to a sound, compared with no EQ at all. Three steps:</p>
+        <ol class="ls-steps">
+          <li><strong>Pick a channel</strong> below, such as KICK or LEAD VOCAL.</li>
+          <li><strong>Press Play</strong>, then switch <em>Hear</em> between <em>Starting point</em> and <em>Flat</em> a few times. Listen for what changes: more or less boom, mud, bite or air.</li>
+          <li><strong>Switch one band out at a time</strong> under <em>What the EQ does</em> to hear the part each knob plays.</li>
+        </ol>
+
+        <details class="sim-why ls-more">
+          <summary>New to EQ? The ideas in plain words</summary>
+          <dl class="ls-terms">
+            <dt>EQ</dt>
+            <dd>Tone controls. Each knob turns a range of pitches up or down, like the bass and treble on a stereo, but more precise.</dd>
+            <dt>Starting point</dt>
+            <dd>The settings this SOP suggests for the channel before soundcheck. They get you close quickly; your ears and the room decide the rest.</dd>
+            <dt>Flat</dt>
+            <dd>The EQ doing nothing: the sound exactly as it came in. It's the "before" to compare with.</dd>
+            <dt>Match loudness</dt>
+            <dd>Louder almost always sounds "better", which fools everyone. Leave this on and the page evens out the volume, so you judge the tone and not the level.</dd>
+            <dt>Pink noise</dt>
+            <dd>A steady "shhh", like heavy rain. It has the same energy in every octave, so any change in tone is easy to hear. The bass note and your own recording let you try the same EQ on music.</dd>
+            <dt>The five bands, low to high</dt>
+            <dd><strong>HPF</strong> (high-pass filter) clears rumble and stage thump below 80 Hz. <strong>LF</strong> is the bass: weight and boom. <strong>LM</strong> is the lower mids, where mud and boxiness live. <strong>HM</strong> is the upper mids: presence, bite and clarity. <strong>HF</strong> is the air and sizzle at the very top.</dd>
+            <dt>dB</dt>
+            <dd>How much a band is turned up (+) or down (−). About 6 dB is a clear change; 1 or 2 dB is subtle.</dd>
+          </dl>
+          <p class="ls-tip"><strong>Listening tips:</strong> keep the volume where you could talk over it. Give each switch a few seconds, because ears adjust fast. If the meter says <em>At ceiling, turn down</em>, do. Take a break if everything starts to sound the same.</p>
+        </details>
+
+        <details class="sim-why ls-more">
+          <summary>For engineers: what's under the hood</summary>
+          <ul class="ls-tech">
+            <li><strong>Curves:</strong> Web Audio biquads set to the WZ3 channel EQ, computed the same way the channel cards draw them. HPF fixed at 80 Hz, 12 dB/octave, in or out; LF shelf at 80 Hz; LM peak sweeps 35 Hz–1 kHz; HM peak sweeps 500 Hz–15 kHz, both at Q 1.8; HF shelf at 12 kHz; ±15 dB per band.</li>
+            <li><strong>Signal path:</strong> source → starting point or flat → volume (−60 to −6 dB, starts at −30 dB) → hard ceiling at −1 dBFS → output. Switching paths or bands crossfades in about 12 ms, so there are no clicks.</li>
+            <li><strong>Loudness match:</strong> worked out from the curve, not measured from the output. For pink noise it is the power average of the response at 480 log-spaced points from 20 Hz to 20 kHz; for the bass note it uses the tone's harmonics. Only the louder side is turned down; nothing is boosted. For your own file it uses the pink-noise figure, so it can be off a little.</li>
+            <li><strong>Sources:</strong> pink noise is a 10-second loop (Paul Kellet's filter) at −20 dBFS RMS. Your recording is turned down to −20 dBFS RMS if it's hotter, never up. WAV, MP3 or M4A up to 60 MB, decoded on this device and never uploaded.</li>
+            <li><strong>Limits:</strong> this is the shape of the EQ, not the console. It doesn't model the analogue circuit, pot tapers or your mic, PA and room, and headphones and speakers will differ. Use it to learn what each band does and to compare by ear, then set final values at the desk.</li>
+          </ul>
+        </details>
+      </section>
 
       <section class="sim-pick" aria-label="Channel">
         <label class="sim-pick-label" for="ls-channel">Channel</label>
