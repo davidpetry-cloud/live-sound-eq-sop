@@ -232,8 +232,22 @@
   .hpf-sw:active { translate: none; }
 }
 
+/* ===== How to use this page (simulator and Listen) ===== */
+.guide { margin-bottom: 22px; }
+.guide-lead { margin: 6px 0 10px; }
+.guide-steps { margin: 0 0 6px; padding-left: 1.5em; display: grid; gap: 8px; }
+.guide-steps li { padding-left: 4px; line-height: 1.55; }
+.guide-more { margin-top: 4px; }
+.guide-more summary { font-size: 1rem; }
+.guide-terms { margin: 6px 0 0; display: grid; gap: 4px 0; }
+.guide-terms dt { font-weight: 600; color: var(--text); margin-top: 10px; }
+.guide-terms dd { margin: 2px 0 0; color: var(--t2); line-height: 1.55; }
+.guide-tip { margin-top: 14px; color: var(--t2); line-height: 1.55; }
+.guide-tech { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 10px; color: var(--t2); line-height: 1.55; }
+.guide-tech strong, .guide-tip strong { color: var(--text); }
+
 @media print {
-  .sim-reset, .sim-msg { display: none !important; }
+  .sim-reset, .sim-msg, .guide-more summary { display: none !important; }
   .sim-panel, .sim-trust { box-shadow: none; break-inside: avoid; }
   .sim-graph { position: static; }
 }

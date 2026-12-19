@@ -16,8 +16,8 @@
 <link rel="preload" href="fonts/outfit-300-700-latin.woff2?v=92684e4a" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
 <link rel="stylesheet" href="app.css?v=74a3f3c5">
-<link rel="stylesheet" href="strip.css?v=c9153284">
-<link rel="stylesheet" href="listen.css?v=2e00a4d7">
+<link rel="stylesheet" href="strip.css?v=14c0efd7">
+<link rel="stylesheet" href="listen.css?v=7ad413ba">
 </head>
 <body class="sim-page">
 <a class="skip" href="#listen">Skip to the player</a>
@@ -62,18 +62,18 @@
         <span><strong>Turn your device down before you press Play,</strong> and lower still on headphones. The page starts quiet, and a hard ceiling stops anything from going over −1 dBFS.</span>
       </p>
 
-      <section class="sim-panel ls-guide" aria-labelledby="ls-guide-h">
+      <section class="sim-panel guide" aria-labelledby="ls-guide-h">
         <h2 class="sim-h" id="ls-guide-h">How to use this page</h2>
-        <p class="ls-guide-lead">Hear what a channel's EQ starting point does to a sound, compared with no EQ at all. Three steps:</p>
-        <ol class="ls-steps">
+        <p class="guide-lead">Hear what a channel's EQ starting point does to a sound, compared with no EQ at all. Three steps:</p>
+        <ol class="guide-steps">
           <li><strong>Pick a channel</strong> below, such as KICK or LEAD VOCAL.</li>
           <li><strong>Press Play</strong>, then switch <em>Hear</em> between <em>Starting point</em> and <em>Flat</em> a few times. Listen for what changes: more or less boom, mud, bite or air.</li>
           <li><strong>Switch one band out at a time</strong> under <em>What the EQ does</em> to hear the part each knob plays.</li>
         </ol>
 
-        <details class="sim-why ls-more">
+        <details class="sim-why guide-more">
           <summary>New to EQ? The ideas in plain words</summary>
-          <dl class="ls-terms">
+          <dl class="guide-terms">
             <dt>EQ</dt>
             <dd>Tone controls. Each knob turns a range of pitches up or down, like the bass and treble on a stereo, but more precise.</dd>
             <dt>Starting point</dt>
@@ -89,12 +89,12 @@
             <dt>dB</dt>
             <dd>How much a band is turned up (+) or down (−). About 6 dB is a clear change; 1 or 2 dB is subtle.</dd>
           </dl>
-          <p class="ls-tip"><strong>Listening tips:</strong> keep the volume where you could talk over it. Give each switch a few seconds, because ears adjust fast. If the meter says <em>At ceiling, turn down</em>, do. Take a break if everything starts to sound the same.</p>
+          <p class="guide-tip"><strong>Listening tips:</strong> keep the volume where you could talk over it. Give each switch a few seconds, because ears adjust fast. If the meter says <em>At ceiling, turn down</em>, do. Take a break if everything starts to sound the same.</p>
         </details>
 
-        <details class="sim-why ls-more">
+        <details class="sim-why guide-more">
           <summary>For engineers: what's under the hood</summary>
-          <ul class="ls-tech">
+          <ul class="guide-tech">
             <li><strong>Curves:</strong> Web Audio biquads set to the WZ3 channel EQ, computed the same way the channel cards draw them. HPF fixed at 80 Hz, 12 dB/octave, in or out; LF shelf at 80 Hz; LM peak sweeps 35 Hz–1 kHz; HM peak sweeps 500 Hz–15 kHz, both at Q 1.8; HF shelf at 12 kHz; ±15 dB per band.</li>
             <li><strong>Signal path:</strong> source → starting point or flat → volume (−60 to −6 dB, starts at −30 dB) → hard ceiling at −1 dBFS → output. Switching paths or bands crossfades in about 12 ms, so there are no clicks.</li>
             <li><strong>Loudness match:</strong> worked out from the curve, not measured from the output. For pink noise it is the power average of the response at 480 log-spaced points from 20 Hz to 20 kHz; for the bass note it uses the tone's harmonics. Only the louder side is turned down; nothing is boosted. For your own file it uses the pink-noise figure, so it can be off a little.</li>

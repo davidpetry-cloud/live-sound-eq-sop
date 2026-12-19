@@ -174,20 +174,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ls-play:active { translate: none; }
 }
-/* ===== How to use this page ===== */
-.ls-guide { margin-bottom: 22px; }
-.ls-guide-lead { margin: 6px 0 10px; }
-.ls-steps { margin: 0 0 6px; padding-left: 1.5em; display: grid; gap: 8px; }
-.ls-steps li { padding-left: 4px; line-height: 1.55; }
-.ls-more { margin-top: 4px; }
-.ls-more summary { font-size: 1rem; }
-.ls-terms { margin: 6px 0 0; display: grid; gap: 4px 0; }
-.ls-terms dt { font-weight: 600; color: var(--text); margin-top: 10px; }
-.ls-terms dd { margin: 2px 0 0; color: var(--t2); line-height: 1.55; }
-.ls-tip { margin-top: 14px; color: var(--t2); line-height: 1.55; }
-.ls-tech { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 10px; color: var(--t2); line-height: 1.55; }
-.ls-tech strong, .ls-tip strong { color: var(--text); }
-
 @media print {
-  .ls-player, .ls-safety, .ls-more summary, .ls-bands .sim-console-top, #ls-all { display: none !important; }
+  .ls-player, .ls-safety, .ls-bands .sim-console-top, #ls-all { display: none !important; }
 }
