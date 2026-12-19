@@ -3,7 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PUBLIC = join(ROOT, "public");
 const read = (p) => readFile(join(PUBLIC, p), "utf8");
 // Every page in public/, so a new page is held to the policy without anyone remembering to add it here.
 const pages = (await readdir(PUBLIC)).filter((f) => f.endsWith(".html"));
@@ -83,5 +84,20 @@ describe("security.txt", () => {
     expect(expires, "an Expires line").toBeTruthy();
     expect(new Date(expires).getTime(), "Expires is a date in the future; renew security.txt").toBeGreaterThan(Date.now());
     expect(txt).toMatch(/^Canonical: https:\/\//m);
+  });
+});
+
+describe("workflows run with least privilege", () => {
+  const WORKFLOWS = join(ROOT, ".github", "workflows");
+  it("every workflow declares its permissions at the top, and none can write to the repository contents", async () => {
+    const files = (await readdir(WORKFLOWS)).filter((f) => /\.ya?ml$/.test(f));
+    expect(files.length, "at least one workflow").toBeGreaterThan(0);
+    for (const f of files) {
+      const yml = await readFile(join(WORKFLOWS, f), "utf8");
+      const top = /^permissions:\n((?:[ \t]+.*\n?)+)/m.exec(yml)?.[1];
+      expect(top, `${f}: a top-level permissions block`).toBeTruthy();
+      expect(top, `${f}: contents is read-only`).toMatch(/^\s+contents:\s*read\s*$/m);
+      expect(top, `${f}: no write access to repository contents`).not.toMatch(/contents:\s*write/);
+    }
   });
 });

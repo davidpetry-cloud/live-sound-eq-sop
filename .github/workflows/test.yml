@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# The tests only read the repository, so the job gets read-only access.
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Validate channel data
