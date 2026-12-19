@@ -1,0 +1,23 @@
+# Dependabot opens a pull request when something this repo uses has a
+# security fix or a new version. Nothing merges without review, and a merge
+# to main publishes the site as usual.
+version: 2
+updates:
+  # The GitHub Actions in .github/workflows (checkout, Node, Pages).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+  # The Node library, its tests and the site build (package-lock.json).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  # The Dart strip simulator's packages (strip/pubspec.yaml).
+  - package-ecosystem: "pub"
+    directory: "/strip"
+    schedule:
+      interval: "weekly"
