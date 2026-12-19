@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/outfit-300-700-latin.woff2?v=92684e4a" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
 <link rel="stylesheet" href="app.css?v=74a3f3c5">
-<link rel="stylesheet" href="strip.css?v=c9153284">
+<link rel="stylesheet" href="strip.css?v=14c0efd7">
 </head>
 <body class="sim-page">
 <a class="skip" href="#sim">Skip to the simulator</a>
@@ -60,6 +60,47 @@
     </div>
 
     <div id="sim-body" hidden>
+      <section class="sim-panel guide" aria-labelledby="guide-h-strip">
+        <h2 class="sim-h" id="guide-h-strip">How to use this page</h2>
+        <p class="guide-lead">Turn a channel's EQ the way you would at the desk, and see what each move does next to the recorded starting point. Three steps:</p>
+        <ol class="guide-steps">
+          <li><strong>Pick a channel</strong> below. Its starting point loads onto the knobs.</li>
+          <li><strong>Move one knob at a time</strong>: a <em>Gain</em> up or down, or a <em>Frequency</em> on HM or LM. Watch the solid line (your setting) move away from the dashed line (the starting point).</li>
+          <li><strong>Read the summary</strong> under the graph, then press <em>Reset to starting point</em> to go back and try something else.</li>
+        </ol>
+
+        <details class="sim-why guide-more">
+          <summary>New to EQ? The ideas in plain words</summary>
+          <dl class="guide-terms">
+            <dt>EQ</dt>
+            <dd>Tone controls. Each knob turns a range of pitches up or down, like the bass and treble on a stereo, but more precise.</dd>
+            <dt>Reading the graph</dt>
+            <dd>Low pitches are on the left and high ones on the right. Above the middle line means that range is louder; below means quieter; on the line means no change.</dd>
+            <dt>Starting point</dt>
+            <dd>The settings this SOP suggests for the channel before soundcheck. Under each knob, <em>Start</em> shows where it began, so you can always find your way back.</dd>
+            <dt>Gain and frequency</dt>
+            <dd><em>Gain</em> is how much: up to 15 dB louder or quieter. <em>Frequency</em> is where: HM and LM can be moved to the exact spot you want. HF and LF are shelves, so they lift or lower everything above or below their fixed point.</dd>
+            <dt>The strip, top to bottom</dt>
+            <dd>The knobs run in the same order as on the console. <strong>HPF</strong> (high-pass filter) switches in to clear rumble below 80 Hz. <strong>HF</strong> is the air and sizzle at the top. <strong>HM</strong> is presence, bite and clarity. <strong>LM</strong> is where mud and boxiness live. <strong>LF</strong> is weight and boom.</dd>
+            <dt>dB</dt>
+            <dd>How much a band is turned up (+) or down (−). About 6 dB is a clear change; 1 or 2 dB is subtle.</dd>
+          </dl>
+          <p class="guide-tip"><strong>Tips:</strong> small moves go a long way. Many engineers cut what's wrong before boosting what's missing. To find a problem, boost a mid band, sweep its frequency until the problem jumps out, then turn that boost into a cut. This page shows shapes, not sound: to hear a starting point, use <a href="listen.html">Listen</a>.</p>
+        </details>
+
+        <details class="sim-why guide-more">
+          <summary>For engineers: what's under the hood</summary>
+          <ul class="guide-tech">
+            <li><strong>Controls:</strong> the WZ3 channel EQ. HPF fixed at 80 Hz, 12 dB/octave, in or out; HF shelf at 12 kHz; HM peak or dip 500 Hz–15 kHz; LM peak or dip 35 Hz–1 kHz; LF shelf at 80 Hz. Every gain is ±15 dB in 1 dB steps, with Q fixed at 1.8 on the mids.</li>
+            <li><strong>Sweeps:</strong> each step is about a 24th of an octave, rounded to a value you'd read off the panel. The panel's printed marks, the third-octave centres and every recorded starting frequency are always steps, so the arrow keys land on familiar values and Reset lands exactly on the record. The ticks under each sweep are the printed marks.</li>
+            <li><strong>The curve:</strong> drawn with the same filter maths as the channel cards and the Listen page, and tests keep them matched. It is a sketch for reading shape. It doesn't model the analogue circuit, pot tapers, your mic, PA or room.</li>
+            <li><strong>Summary:</strong> the biggest boost and cut in your setting, and where your curve is furthest from the starting point, in dB and Hz.</li>
+            <li><strong>Records:</strong> each channel's status (attested, proposed, lapsed or rejected) shows above the graph. Where a record gives a range, the starting point uses the low end, as the channel list draws it.</li>
+            <li><strong>Sharing:</strong> the address ends with the channel's name, so you can bookmark or send a channel. Your settings stay in this tab and are never saved or sent.</li>
+          </ul>
+        </details>
+      </section>
+
       <section class="sim-pick" aria-label="Channel">
         <label class="sim-pick-label" for="sim-channel">Channel</label>
         <select id="sim-channel" aria-describedby="sim-trust"></select>
