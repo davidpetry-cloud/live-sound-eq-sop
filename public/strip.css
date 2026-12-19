@@ -9,15 +9,6 @@
 .sim-page .masthead { padding-top: 40px; }
 .sim-page .sub { margin-bottom: 22px; }
 
-/* ===== Toolbar: way back to the list ===== */
-.sim-back {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 12px;
-  border: 1px solid var(--ui-edge); border-radius: 999px; background: var(--panel); box-shadow: var(--shadow);
-  font-size: 0.9375rem; font-weight: 500; color: var(--text); text-decoration: none;
-}
-.sim-back:hover { background: var(--panel2); }
-.sim-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
 .sim-msg { padding: 24px; border: 1px dashed var(--ui-edge); border-radius: 18px; color: var(--t2); display: grid; gap: 12px; justify-items: start; }
 .sim-msg[hidden], #sim-retry[hidden] { display: none; }
 #sim:focus { outline: none; }
@@ -242,7 +233,7 @@
 }
 
 @media print {
-  .sim-back, .sim-reset, .sim-msg { display: none !important; }
+  .sim-reset, .sim-msg { display: none !important; }
   .sim-panel, .sim-trust { box-shadow: none; break-inside: avoid; }
   .sim-graph { position: static; }
 }

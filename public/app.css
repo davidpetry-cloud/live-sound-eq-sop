@@ -288,6 +288,9 @@
     &[aria-selected="true"] { background: var(--text); color: var(--bg); }
     @media (max-width: 40em) { flex: 1; padding: 0 12px; }
   }
+  /* On the simulator and Listen pages the theme button is alone in its row:
+     keep it at the right, where it sits on the channel list. */
+  .toolbar > .theme-btn:only-child { margin-left: auto; }
   .theme-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 16px;
     border: 1px solid var(--ui-edge); border-radius: 999px; background: var(--panel); cursor: pointer;
