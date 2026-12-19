@@ -480,10 +480,9 @@ tabs.forEach((tab, i) => {
   });
 });
 
-/* ---------- Theme: follows the device until the person chooses ---------- */
+/* ---------- Theme: dark unless the person chooses light ---------- */
 const modeBtn = document.getElementById("mode");
 const modeLabel = document.getElementById("modeLabel");
-const sysLight = matchMedia("(prefers-color-scheme: light)");
 function applyMode(mode) {
   document.documentElement.setAttribute("data-mode", mode);
   const next = mode === "dark" ? "light" : "dark";
@@ -494,11 +493,6 @@ modeBtn.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-mode") === "dark" ? "light" : "dark";
   try { localStorage.setItem("eq-sop-theme", next); } catch (e) {}
   applyMode(next);
-});
-sysLight.addEventListener("change", e => {
-  let saved = null;
-  try { saved = localStorage.getItem("eq-sop-theme"); } catch (err) {}
-  if (!saved) applyMode(e.matches ? "light" : "dark");
 });
 
 /* ---------- Start ---------- */
