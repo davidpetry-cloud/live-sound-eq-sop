@@ -239,16 +239,29 @@ function cardHTML(ch, status, id, idx) {
 
 function render() {
   let html = "", shown = 0, idx = 0;
+  const groups = [];
   for (const group of GROUPS) {
     const rows = group.channels.map(ch => ({ ch, status: resolveStatus(ch) }))
       .filter(({ ch, status }) => matches(ch, group, status));
     idx += group.channels.length;
     if (!rows.length) continue;
     shown += rows.length;
-    const hid = `g-${group.name.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+    groups.push({ group, rows, hid: `g-${group.name.toLowerCase().replace(/[^a-z]+/g, "-")}` });
+  }
+  /* Jump buttons list only the groups on screen, so none points at nothing.
+     They are plain links, so they work without script and by keyboard. */
+  const canJump = groups.length > 1;
+  const jump = document.getElementById("jump");
+  jump.hidden = !canJump;
+  jump.innerHTML = canJump
+    ? `<p class="jump-h" id="jump-h">Jump to</p><ul aria-labelledby="jump-h">${groups.map(({ group, rows, hid }) =>
+        `<li><a href="#${hid}">${esc(group.name)} <small>${rows.length}</small></a></li>`).join("")}</ul>`
+    : "";
+  for (const { group, rows, hid } of groups) {
     html += `<section class="group" aria-labelledby="${hid}"><h2 class="group-h" id="${hid}">${esc(group.name)} <small>${rows.length} ${rows.length === 1 ? "channel" : "channels"}</small></h2>`;
     html += rows.map(({ ch, status }, i) => cardHTML(ch, status, channelId(ch), `${hid}-${i}`)).join("");
     if (group.name === LOW_END_RING.appliesTo) html += bassNotesHTML();
+    if (canJump) html += `<a class="to-top" href="#jump">Back to the group list</a>`;
     html += `</section>`;
   }
   if (!shown) {
