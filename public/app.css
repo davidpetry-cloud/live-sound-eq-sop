@@ -57,27 +57,28 @@
     --grain-op: .07;
   }
 
-  /* Light: warm sandstone, never bright white. */
+  /* Light: warm paper, never bright white. Body text is 9.7:1 or more and the
+     accent colours 6.6:1 or more on every surface; cards sit above the page. */
   [data-mode="light"] {
     color-scheme: light;
-    --bg: oklch(0.91 0.025 80);
-    --panel: oklch(0.94 0.02 80);
-    --panel2: oklch(0.925 0.022 80);
-    --line: oklch(0.80 0.03 75);
-    --ui-edge: oklch(0.58 0.03 70);
-    --text: oklch(0.25 0.02 60);
-    --t2: oklch(0.33 0.025 60);
-    --t3: oklch(0.39 0.025 60);
-    --att: oklch(0.46 0.11 150);
-    --prop: oklch(0.49 0.10 70);
-    --exp: oklch(0.49 0.14 35);
-    --rej: oklch(0.47 0.03 250);
-    --b-hpf: oklch(0.47 0.13 300);
-    --b-hf: oklch(0.47 0.11 240);
-    --b-hm: oklch(0.49 0.09 90);
-    --b-lm: oklch(0.49 0.12 50);
-    --b-lf: oklch(0.48 0.16 25);
-    --focus: oklch(0.47 0.11 240);
+    --bg: oklch(0.945 0.012 85);
+    --panel: oklch(0.975 0.008 85);
+    --panel2: oklch(0.958 0.010 85);
+    --line: oklch(0.76 0.025 75);
+    --ui-edge: oklch(0.50 0.03 70);
+    --text: oklch(0.21 0.02 60);
+    --t2: oklch(0.29 0.025 60);
+    --t3: oklch(0.35 0.025 60);
+    --att: oklch(0.42 0.11 150);
+    --prop: oklch(0.44 0.10 70);
+    --exp: oklch(0.45 0.14 35);
+    --rej: oklch(0.43 0.03 250);
+    --b-hpf: oklch(0.43 0.13 300);
+    --b-hf: oklch(0.43 0.11 240);
+    --b-hm: oklch(0.44 0.09 90);
+    --b-lm: oklch(0.45 0.12 50);
+    --b-lf: oklch(0.44 0.16 25);
+    --focus: oklch(0.43 0.11 240);
     --shadow: 0 1px 0 oklch(1 0 0 / .35) inset, 0 8px 22px -12px oklch(0.35 0.04 60 / .35);
     --shadow-lift: 0 1px 0 oklch(1 0 0 / .4) inset, 0 14px 28px -12px oklch(0.35 0.04 60 / .45);
     --grain-op: .09;
