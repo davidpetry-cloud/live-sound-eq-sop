@@ -7,7 +7,7 @@ import { appMaths, FREQS } from "../strip/tool/js_reference.mjs";
 import {
   startingPoint, nodeSpecs, responseDb, specDb, pinkLoudnessDb, matchLevels, toHz, ends,
   HPF_Q_DB, SAMPLE_RATE, describeBands, channelSlug, trustText, BANDS, toneLoudnessDb, BASS_HARMONICS,
-  ceilingCurve, CEILING_DB, formatHz, qu5Link, QU5_URL,
+  ceilingCurve, CEILING_DB, formatHz, qu5Link, QU5_URL, wz4Link, WZ4_URL,
   heardEq, sameEq, sweepSteps, nearestStep, formatSweep, LM_HZ, HM_HZ
 } from "../src/listen.js";
 
@@ -304,18 +304,18 @@ describe("the shared sound player", () => {
   });
 });
 
-/* The simulator refuses a whole link if one value is unknown or out of range,
+/* Each simulator refuses a whole link if one value is unknown or out of range,
    so every channel has to stay inside the limits it documents. */
-describe("the link to the Qu-5 simulator", () => {
+describe.each([["Qu-5", qu5Link, QU5_URL], ["MixWizard WZ4", wz4Link, WZ4_URL]])("the link to the %s simulator", (_, link, home) => {
   const read = (c, status = "attested") => {
-    const url = new URL(qu5Link(c, status));
+    const url = new URL(link(c, status));
     return { url, q: Object.fromEntries(new URLSearchParams(url.hash.slice(1))) };
   };
 
   it("stays on this account's own site, with every value after the #", () => {
     for (const c of allChannels()) {
       const { url } = read(c);
-      expect(url.origin + url.pathname).toBe(QU5_URL);
+      expect(url.origin + url.pathname).toBe(home);
       expect(url.search).toBe("");
       expect(url.hash.length).toBeLessThanOrEqual(200);
     }

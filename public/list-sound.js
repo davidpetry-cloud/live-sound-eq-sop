@@ -7,8 +7,8 @@
  * when it has drawn or closed them, and this file follows.
  */
 import { allChannels, channelId } from "./src/data.js?v=dd90de13";
-import { loadChannel, yourEq, startControls } from "./eq-controls.js?v=576e4940";
-import { player, stop } from "./player.js?v=04922556";
+import { loadChannel, yourEq, startControls } from "./eq-controls.js?v=67892e0b";
+import { player, stop } from "./player.js?v=ebeb07b9";
 
 const $ = (id) => document.getElementById(id);
 const list = $("list"), panel = $("list-sound"), home = $("list-sound-home"), float = $("ls-float");
