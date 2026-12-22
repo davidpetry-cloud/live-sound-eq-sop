@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -84,6 +85,15 @@ describe("security.txt", () => {
     expect(expires, "an Expires line").toBeTruthy();
     expect(new Date(expires).getTime(), "Expires is a date in the future; renew security.txt").toBeGreaterThan(Date.now());
     expect(txt).toMatch(/^Canonical: https:\/\//m);
+  });
+
+  // The upload step leaves out names that start with a dot unless told otherwise,
+  // so without this setting the file is in the repository but not on the site.
+  it.runIf(existsSync(join(PUBLIC, ".well-known", "security.txt")))("is published: the Pages upload includes hidden files", async () => {
+    const yml = await readFile(join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+    const uploads = yml.split(/^\s*- /m).filter((step) => /^\s*uses:\s*actions\/upload-pages-artifact@/m.test(step));
+    expect(uploads, "one Pages upload step").toHaveLength(1);
+    expect(uploads[0], "include-hidden-files: true on the upload step").toMatch(/^\s*include-hidden-files:\s*true\s*$/m);
   });
 });
 
