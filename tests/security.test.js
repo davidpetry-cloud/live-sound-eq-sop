@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,6 +94,15 @@ describe("security.txt", () => {
     const uploads = yml.split(/^\s*- /m).filter((step) => /^\s*uses:\s*actions\/upload-pages-artifact@/m.test(step));
     expect(uploads, "one Pages upload step").toHaveLength(1);
     expect(uploads[0], "include-hidden-files: true on the upload step").toMatch(/^\s*include-hidden-files:\s*true\s*$/m);
+  });
+
+  it("is the only hidden file in public, so nothing else is published by accident", async () => {
+    const hidden = (await readdir(PUBLIC, { recursive: true, withFileTypes: true }))
+      .filter((f) => f.isFile())
+      .map((f) => relative(PUBLIC, join(f.parentPath, f.name)).split(sep).join("/"))
+      // macOS adds .DS_Store to folders; .gitignore keeps it out of the repository, so it can't be published.
+      .filter((f) => /(^|\/)\./.test(f) && !f.endsWith("/.DS_Store") && f !== ".DS_Store");
+    expect(hidden).toEqual([".well-known/security.txt"]);
   });
 });
 
