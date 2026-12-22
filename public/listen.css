@@ -193,6 +193,45 @@ html:has(.ls-bar) { scroll-padding-top: 96px; }
   .ls-bar { position: static; border-radius: 14px; }
   html:has(.ls-bar) { scroll-padding-top: 0; }
 }
+
+/* ----- The same player on the strip simulator (strip.html) ----- */
+.ls-short { display: none; }
+.sim-now { margin: -8px 0 12px; }
+.sim-sound { margin-bottom: 16px; padding-top: 6px; padding-bottom: 6px; }
+.sim-sound summary { flex-wrap: wrap; gap: 2px 10px; padding: 4px 0; }
+.sim-sound-h { font-size: 1.0625rem; font-weight: 600; color: var(--text); }
+.sim-sound-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; padding: 10px 0 12px; }
+.sim-sound-col { display: grid; gap: 16px; align-content: start; }
+.sim-sound .ls-level { padding-top: 0; border-top: 0; }
+/* The pinned curve sits under the pinned bar. */
+@media (min-width: 56.25em) and (min-height: 40em) {
+  .sim-graph { top: 90px; }
+}
+@media (max-width: 56.1875em) {
+  .sim-sound-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 56.1875em) and (min-height: 30.0625em) {
+  /* One column: the curve pins to the top of the window, so the bar goes to
+     the bottom, under the thumb. */
+  .sim-bar {
+    position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 4; flex-wrap: nowrap; justify-content: center; margin: 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 14px 14px 0 0;
+  }
+  .sim-bar .ls-play { flex: 0 0 auto; min-width: 92px; min-height: 44px; padding: 0 14px; font-size: 1rem; }
+  .sim-bar .ls-hear { flex: 0 1 26em; }
+  .sim-bar .ls-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .sim-bar .ls-seg label { padding: 0 6px; text-align: center; line-height: 1.2; }
+  .sim-now { margin-top: 0; }
+  .sim-page:has(.sim-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  html:has(.sim-bar) { scroll-padding-top: 190px; scroll-padding-bottom: 84px; }
+}
+@media (max-width: 30em) {
+  .sim-bar .ls-long, .sim-bar .ls-seg label::before { display: none; }
+  .sim-bar .ls-short { display: inline; }
+}
+@media (max-width: 56.1875em) and (max-height: 30em) {
+  .sim-plot { position: static; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ls-play:active { translate: none; }
 }

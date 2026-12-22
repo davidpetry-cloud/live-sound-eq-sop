@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <title>Strip simulator — Live Sound EQ SOP</title>
-<meta name="description" content="Try a channel's EQ starting point on a simulated Allen &amp; Heath MixWizard WZ3 channel strip, and see the response curve change as you turn each band.">
+<meta name="description" content="Try a channel's EQ starting point on a simulated Allen &amp; Heath MixWizard WZ3 channel strip, see the response curve change and hear it as you turn each band.">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#130e0a">
@@ -15,7 +15,8 @@
 <link rel="preload" href="fonts/outfit-300-700-latin.woff2?v=92684e4a" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
 <link rel="stylesheet" href="app.css?v=3b246ea5">
-<link rel="stylesheet" href="strip.css?v=14c0efd7">
+<link rel="stylesheet" href="strip.css?v=96b971f2">
+<link rel="stylesheet" href="listen.css?v=3f074ea0">
 </head>
 <body class="sim-page">
 <a class="skip" href="#sim">Skip to the simulator</a>
@@ -25,7 +26,7 @@
     <nav class="pagenav" aria-label="Pages"><ul><li><a href="./">Channel list</a></li><li><a href="strip.html" aria-current="page">Strip simulator</a></li><li><a href="listen.html">Listen</a></li></ul></nav>
     <p class="eyebrow">FOH practice <span aria-hidden="true">·</span> Allen &amp; Heath MixWizard WZ3</p>
     <h1><span class="h1-lead">Strip</span> simulator</h1>
-    <p class="sub">Pick a channel, then turn its EQ the way you would at the desk. The dashed line is the recorded starting point; the solid line is your setting. Nothing here makes sound, and nothing you do leaves this page.</p>
+    <p class="sub">Pick a channel, then turn its EQ the way you would at the desk. The dashed line is the recorded starting point; the solid line is your EQ. Press Play to hear it as you turn. Nothing you do leaves this page.</p>
   </div>
   <svg class="frieze" width="100%" height="30" aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox="0 0 1200 40" fill="none">
     <defs>
@@ -59,12 +60,18 @@
     </div>
 
     <div id="sim-body" hidden>
+      <p class="ls-safety" role="note">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>
+        <span><strong>Turn your device down before you press Play,</strong> and lower still on headphones. The page starts quiet, and a hard ceiling stops anything from going over −1 dBFS.</span>
+      </p>
+
       <section class="sim-panel guide" aria-labelledby="guide-h-strip">
         <h2 class="sim-h" id="guide-h-strip">How to use this page</h2>
-        <p class="guide-lead">Turn a channel's EQ the way you would at the desk, and see what each move does next to the recorded starting point. Three steps:</p>
+        <p class="guide-lead">Turn a channel's EQ the way you would at the desk, and see and hear what each move does next to the recorded starting point. Four steps:</p>
         <ol class="guide-steps">
           <li><strong>Pick a channel</strong> below. Its starting point loads onto the knobs.</li>
-          <li><strong>Move one knob at a time</strong>: a <em>Gain</em> up or down, or a <em>Frequency</em> on HM or LM. Watch the solid line (your setting) move away from the dashed line (the starting point).</li>
+          <li><strong>Press Play</strong> to hear pink noise through the strip. <em>Sound settings</em> changes it to a bass note or your own recording. You can also skip this and work by eye.</li>
+          <li><strong>Move one knob at a time</strong>: a <em>Gain</em> up or down, or a <em>Frequency</em> on HM or LM. Watch the solid line (your EQ) move away from the dashed line (the starting point), and hear it change. Switch between <em>Your EQ</em>, <em>Starting point</em> and <em>Flat</em> to compare.</li>
           <li><strong>Read the summary</strong> under the graph, then press <em>Reset to starting point</em> to go back and try something else.</li>
         </ol>
 
@@ -81,10 +88,14 @@
             <dd><em>Gain</em> is how much: up to 15 dB louder or quieter. <em>Frequency</em> is where: HM and LM can be moved to the exact spot you want. HF and LF are shelves, so they lift or lower everything above or below their fixed point.</dd>
             <dt>The strip, top to bottom</dt>
             <dd>The knobs run in the same order as on the console. <strong>HPF</strong> (high-pass filter) switches in to clear rumble below 80 Hz. <strong>HF</strong> is the air and sizzle at the top. <strong>HM</strong> is presence, bite and clarity. <strong>LM</strong> is where mud and boxiness live. <strong>LF</strong> is weight and boom.</dd>
+            <dt>Pink noise</dt>
+            <dd>A steady "shhh", like heavy rain. It has the same energy in every octave, so any change in tone is easy to hear.</dd>
+            <dt>Match loudness</dt>
+            <dd>Louder almost always sounds "better", which fools everyone. Leave this on and the page evens out the volume, so you judge the tone and not the level.</dd>
             <dt>dB</dt>
             <dd>How much a band is turned up (+) or down (−). About 6 dB is a clear change; 1 or 2 dB is subtle.</dd>
           </dl>
-          <p class="guide-tip"><strong>Tips:</strong> small moves go a long way. Many engineers cut what's wrong before boosting what's missing. To find a problem, boost a mid band, sweep its frequency until the problem jumps out, then turn that boost into a cut. This page shows shapes, not sound: to hear a starting point, use <a href="listen.html">Listen</a>.</p>
+          <p class="guide-tip"><strong>Tips:</strong> small moves go a long way. Many engineers cut what's wrong before boosting what's missing. To find a problem, boost a mid band, sweep its frequency until the problem jumps out, then turn that boost into a cut. Keep the volume where you could talk over it.</p>
         </details>
 
         <details class="sim-why guide-more">
@@ -93,6 +104,7 @@
             <li><strong>Controls:</strong> the WZ3 channel EQ. HPF fixed at 80 Hz, 12 dB/octave, in or out; HF shelf at 12 kHz; HM peak or dip 500 Hz–15 kHz; LM peak or dip 35 Hz–1 kHz; LF shelf at 80 Hz. Every gain is ±15 dB in 1 dB steps, with Q fixed at 1.8 on the mids.</li>
             <li><strong>Sweeps:</strong> each step is about a 24th of an octave, rounded to a value you'd read off the panel. The panel's printed marks, the third-octave centres and every recorded starting frequency are always steps, so the arrow keys land on familiar values and Reset lands exactly on the record. The ticks under each sweep are the printed marks.</li>
             <li><strong>The curve:</strong> drawn with the same filter maths as the channel cards and the Listen page, and tests keep them matched. It is a sketch for reading shape. It doesn't model the analogue circuit, pot tapers, your mic, PA or room.</li>
+            <li><strong>Sound:</strong> the same player as the Listen page. Web Audio filters follow the knobs with a 12 ms glide, then volume (−60 to −6 dB, starts at −30 dB) and a hard ceiling at −1 dBFS. Matching turns the louder versions down and never boosts. Your recording is decoded on this device and never uploaded.</li>
             <li><strong>Summary:</strong> the biggest boost and cut in your setting, and where your curve is furthest from the starting point, in dB and Hz.</li>
             <li><strong>Records:</strong> each channel's status (attested, proposed, lapsed or rejected) shows above the graph. Where a record gives a range, the starting point uses the low end, as the channel list draws it.</li>
             <li><strong>Sharing:</strong> the address ends with the channel's name, so you can bookmark or send a channel. Your settings stay in this tab and are never saved or sent.</li>
@@ -106,6 +118,92 @@
         <div class="sim-trust" id="sim-trust"></div>
       </section>
 
+      <div class="ls-bar sim-bar" role="group" aria-label="Play and compare">
+        <button class="ls-play" type="button" id="ls-play">
+          <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 3.5v11l9-5.5z"/></svg>
+          <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="1.5"/></svg>
+          <span id="ls-play-label">Play</span>
+        </button>
+        <fieldset class="ls-hear">
+          <legend class="sr">Hear</legend>
+          <div class="ls-seg">
+            <input type="radio" name="ls-path" id="ls-path-mine" value="mine" checked>
+            <label for="ls-path-mine">Your EQ</label>
+            <input type="radio" name="ls-path" id="ls-path-start" value="start">
+            <label for="ls-path-start"><span class="ls-long">Starting point</span><span class="ls-short">Start</span></label>
+            <input type="radio" name="ls-path" id="ls-path-flat" value="flat">
+            <label for="ls-path-flat">Flat</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <p class="ls-now sim-now" id="ls-now" role="status">Stopped.</p>
+
+      <details class="sim-panel sim-why sim-sound">
+        <summary><span class="sim-sound-h">Sound settings</span> <span class="ls-note" id="ls-set"></span></summary>
+        <div class="sim-sound-grid">
+          <fieldset class="ls-field">
+            <legend>Source</legend>
+            <div class="ls-source">
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-pink" value="pink" checked>
+                <label for="ls-src-pink">Pink noise <span class="ls-hint">every octave at the same level, the way the room is tuned</span></label>
+              </div>
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-note" value="note">
+                <label for="ls-src-note">A bass note <span class="ls-hint">from the bass note finder</span></label>
+              </div>
+              <div class="ls-sub" id="ls-note-box">
+                <label class="ls-sub-label" for="ls-note">Note</label>
+                <select id="ls-note" aria-describedby="ls-note-info"></select>
+                <p class="ls-note" id="ls-note-info"></p>
+              </div>
+              <div class="ls-radio">
+                <input type="radio" name="ls-src" id="ls-src-file" value="file">
+                <label for="ls-src-file">Your own recording <span class="ls-hint">played here, never uploaded</span></label>
+              </div>
+              <div class="ls-sub" id="ls-file-box">
+                <label class="ls-sub-label" for="ls-file">Audio file</label>
+                <input type="file" id="ls-file" accept="audio/*" aria-describedby="ls-file-info">
+                <p class="ls-note" id="ls-file-info">WAV, MP3 or M4A, up to 60 MB. It is read by your browser and stays on this device.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="sim-sound-col">
+          <div class="ls-field ls-level">
+            <div class="ctl ls-vol">
+              <label for="ls-vol">Volume</label>
+              <output class="val" id="ls-vol-out" for="ls-vol"></output>
+              <input type="range" id="ls-vol" min="-60" max="-6" step="1" value="-30" aria-describedby="ls-vol-note">
+            </div>
+            <p class="ls-note" id="ls-vol-note">Set it here, then use your device volume. Top of this range is −6 dB.</p>
+
+            <div class="ls-meter-row">
+              <span class="ls-meter-label" id="ls-meter-label">Output</span>
+              <div class="ls-meter" id="ls-meter" role="meter" aria-labelledby="ls-meter-label" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" aria-valuetext="Silent">
+                <span class="ls-meter-fill" id="ls-meter-fill"></span>
+                <span class="ls-meter-hold" id="ls-meter-hold"></span>
+              </div>
+              <output class="ls-peak" id="ls-peak">−∞</output>
+              <span class="ls-limit" id="ls-limit" hidden>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h12M2 11h12"/></svg>AT CEILING, TURN DOWN
+              </span>
+            </div>
+            <p class="ls-note" id="ls-rate"></p>
+          </div>
+          <fieldset class="ls-field">
+            <legend>Level</legend>
+            <div class="ls-check">
+              <input type="checkbox" id="ls-match" checked aria-describedby="ls-match-note">
+              <label for="ls-match">Match loudness</label>
+            </div>
+            <p class="ls-note" id="ls-match-note"></p>
+          </fieldset>
+          </div>
+        </div>
+      </details>
+
       <div class="sim-grid">
         <section class="sim-panel sim-graph" aria-labelledby="graph-h">
           <h2 class="sim-h" id="graph-h">Response</h2>
@@ -113,7 +211,7 @@
             <svg id="sim-curve" role="img" aria-labelledby="graph-h sim-summary" focusable="false"></svg>
           </div>
           <ul class="sim-legend">
-            <li><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-live" d="M1 4h26"/></svg>Your setting</li>
+            <li><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-live" d="M1 4h26"/></svg>Your EQ</li>
             <li><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-start" d="M1 4h26"/></svg><span id="sim-legend-start">Starting point</span></li>
           </ul>
           <dl class="sim-summary" id="sim-summary"></dl>
@@ -216,11 +314,12 @@
 
   <footer>
     <p><strong>Allen &amp; Heath MixWizard WZ3 16:2 and 12:2.</strong> ZED consoles differ — they have a 100 Hz HPF and a different EQ layout.</p>
-    <p>Your settings stay in this tab. Nothing is saved or sent.</p>
+    <p>Your settings and anything you play stay in this tab. Nothing is recorded, saved or sent.</p>
     <p class="foot-links"><a href="./">Channel list</a> <span aria-hidden="true">·</span> <a href="listen.html">Listen to a starting point</a> <span aria-hidden="true">·</span> <a href="api/channels.json">Channel data as JSON</a> <span aria-hidden="true">·</span> <a href="https://github.com/davidpetry-cloud/live-sound-eq-sop">Source on GitHub</a></p>
   </footer>
 </div>
 
-<script defer src="strip.js?v=3ea210ee"></script>
+<script defer src="strip.js?v=e573bc64"></script>
+<script type="module" src="strip-sound.js?v=bc3f701c"></script>
 </body>
 </html>

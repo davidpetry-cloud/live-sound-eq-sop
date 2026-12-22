@@ -52,8 +52,9 @@ Built for reading at the desk, in a dark room or on a phone.
 
 - **Pick a channel**, then turn HPF (a latched IN/OUT switch), HF, HM, LM and LF, top to bottom as on the strip. The controls keep to the console's limits: ±15 dB in 1 dB steps, LM 35 Hz – 1 kHz, HM 500 Hz – 15 kHz, Q 1.8. Sweeps step in about a 24th of an octave and land on the panel's printed marks.
 - **The curve** redraws as you turn. The dashed line is the recorded starting point; the solid line is your setting. Each band shows its starting value and what you changed (in dB and octaves), and **Reset to starting point** puts it back.
+- **Hear it.** Press **Play** and turn the knobs: pink noise, a bass note or your own recording goes through the strip as you set it. **Your EQ**, **Starting point** and **Flat** compare the three. It is the same player as [Listen](#listen), with the same loudness match and output ceiling. No sound is made until you press Play.
 - **Trust.** A proposed, lapsed or rejected channel says so above the controls, in words. The starting point is only as good as its status.
-- **Private.** Your settings live in the open tab only. Nothing is saved or sent; the address bar keeps just the channel's name.
+- **Private.** Your settings live in the open tab only. Nothing is saved or sent, and a recording you play is read on your device; the address bar keeps just the channel's name.
 - **Built in Dart.** The source is in `strip/` (`lib/eq.dart` holds the filter maths). `sh strip/build.sh` tests it and compiles it to `public/strip.js`, which is committed, so the Pages build needs no Dart SDK. The Dart filters match the channel cards' curves in `public/app.js` within 0.01 dB; `strip/tool/js_reference.mjs` takes reference values from `app.js` itself, and `npm test` fails if they drift.
 
 ## Listen
@@ -64,6 +65,8 @@ Built for reading at the desk, in a dark room or on a phone.
 - **Change it while it plays.** Your EQ begins as a copy of the starting point, with the console's own controls and limits: gains of ±15 dB in 1 dB steps, LM 35 Hz – 1 kHz, HM 500 Hz – 15 kHz, and the 80 Hz HPF in or out. Moving a control switches you to Your EQ. **Back to starting point** undoes your changes.
 - **Fair and safe.** Match loudness turns everything down to meet the quietest of the three and never turns anything up. A hard ceiling holds the output at or under −1 dBFS.
 - **Private.** Your changes and your recording stay in the open tab. Nothing is saved or sent, and the SOP's starting points are never altered.
+
+`public/player.js` makes the sound for both this page and the strip simulator, so the two can't drift apart.
 
 ## Try it on the Qu-5
 

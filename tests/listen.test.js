@@ -217,30 +217,64 @@ describe("listen page: the page itself", () => {
     expect(ids.length).toBeGreaterThan(15);
     for (const id of ids) expect(html, `#${id}`).toContain(`id="${id}"`);
   });
+});
+
+// The Listen page and the strip simulator share one player, so its promises are
+// checked once in the script and then on both pages' controls.
+describe("the shared sound player", () => {
+  const PAGES = [["listen.html", "listen.js"], ["strip.html", "strip-sound.js"]];
+
+  it("finds every element it looks up, on both pages", async () => {
+    const js = await read("public/player.js");
+    const ids = [...new Set([...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]))];
+    expect(ids.length).toBeGreaterThan(15);
+    for (const [page] of PAGES) {
+      const html = await read(`public/${page}`);
+      for (const id of [...ids, "ls-path-mine", "ls-path-start", "ls-path-flat"]) {
+        expect(html.split(`id="${id}"`).length - 1, `${page} #${id}`).toBe(1);
+      }
+    }
+  });
 
   it("makes no sound until asked, and never sends what it plays", async () => {
-    const js = await read("public/listen.js");
+    const js = await read("public/player.js");
     // One place makes the audio context, and only a person's action calls it.
     expect(js).toMatch(/function ensureAudio\(\)/);
     expect(js.match(/new AudioContext/g)).toHaveLength(1);
-    expect(js).not.toMatch(/autoplay/i);
-    // The channel data is part of the site's code and a chosen file is decoded
-    // in the browser, so the page asks the network for nothing at all.
-    expect(js).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|createObjectURL/);
-    expect(js).not.toMatch(/localStorage\.setItem\("(?!eq-sop-theme)/);
+    expect(js.match(/ensureAudio\(\)/g), "the function, play() and chooseFile()").toHaveLength(3);
+    for (const file of ["player.js", "listen.js", "strip-sound.js"]) {
+      const text = await read(`public/${file}`);
+      if (file !== "player.js") expect(text, file).not.toMatch(/AudioContext/);
+      expect(text, file).not.toMatch(/autoplay/i);
+      // A chosen file is decoded in the browser, so these ask the network for nothing at all.
+      expect(text, file).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|createObjectURL/);
+      expect(text, file).not.toMatch(/localStorage\.setItem\("(?!eq-sop-theme)/);
+    }
   });
 
-  it("holds the output under a hard ceiling", async () => {
-    const js = await read("public/listen.js");
+  it("holds the output under a hard ceiling, and starts quiet on both pages", async () => {
+    const js = await read("public/player.js");
     expect(js).toMatch(/ceiling\.curve = ceilingCurve\(CEILING_DB\)/);
     expect(js).toMatch(/volume\.connect\(ceiling\)/);
     // No compressor: Web Audio's adds make-up gain, which turns quiet sound up.
     expect(js).not.toMatch(/createDynamicsCompressor/);
-    // The volume slider tops out below full scale and starts low.
-    const html = await read("public/listen.html");
-    const vol = /<input type="range" id="ls-vol"[^>]*>/.exec(html)?.[0] ?? "";
-    expect(Number(/max="(-?\d+)"/.exec(vol)?.[1])).toBeLessThanOrEqual(-6);
-    expect(Number(/value="(-?\d+)"/.exec(vol)?.[1])).toBeLessThanOrEqual(-24);
+    expect(Number(/volumeDb: (-?\d+)/.exec(js)?.[1])).toBeLessThanOrEqual(-24);
+    for (const [page] of PAGES) {
+      // The volume slider tops out below full scale and starts low.
+      const vol = /<input type="range" id="ls-vol"[^>]*>/.exec(await read(`public/${page}`))?.[0] ?? "";
+      expect(Number(/max="(-?\d+)"/.exec(vol)?.[1]), page).toBeLessThanOrEqual(-6);
+      expect(Number(/value="(-?\d+)"/.exec(vol)?.[1]), page).toBeLessThanOrEqual(-24);
+      expect(await read(`public/${page}`), page).toMatch(/class="ls-safety"/);
+    }
+  });
+
+  it("gets the simulator's setting from the compiled strip", async () => {
+    for (const file of ["strip/web/main.dart", "public/strip.js"]) {
+      const text = await read(file);
+      expect(text, `${file} publishes the setting; run sh strip/build.sh if strip.js lacks it`).toContain("data-setting");
+      expect(text, file).toContain("data-start");
+    }
+    expect(await read("public/strip-sound.js")).toContain('attributeFilter: ["data-setting"]');
   });
 });
 

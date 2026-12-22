@@ -213,7 +213,7 @@
   }
   .sim-summary { margin-top: 0; }
   /* Keep a focused slider clear of the pinned plot. */
-  html:has(.sim-page) { scroll-padding-top: 172px; }
+  html:has(.sim-page) { scroll-padding-top: 190px; }
 }
 @media (max-width: 40em) {
   .sim-trust .mark { float: none; display: flex; width: fit-content; margin: 0 0 8px; }

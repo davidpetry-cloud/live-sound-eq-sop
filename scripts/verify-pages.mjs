@@ -62,7 +62,7 @@ export const CHECKS = [
     const { res, text } = await get(b, "strip.html");
     assert(res.status === 200, `strip.html: ${res.status}`);
     assert(text.includes("Strip simulator"), "strip.html title missing");
-    for (const p of ["strip.js", "strip.css"]) {
+    for (const p of ["strip.js", "strip.css", "strip-sound.js", "player.js"]) {
       const r = await get(b, p);
       assert(r.res.status === 200, `${p}: ${r.res.status}`);
     }
@@ -72,7 +72,7 @@ export const CHECKS = [
     assert(res.status === 200, `listen.html: ${res.status}`);
     assert(text.includes("Listen to a starting point"), "listen.html title missing");
     assert(/http-equiv="Content-Security-Policy" content="default-src 'none';/.test(text), "listen.html policy missing");
-    for (const p of ["listen.js", "listen.css", "src/listen.js"]) {
+    for (const p of ["listen.js", "player.js", "listen.css", "src/listen.js"]) {
       const r = await get(b, p);
       assert(r.res.status === 200, `${p}: ${r.res.status}`);
     }
