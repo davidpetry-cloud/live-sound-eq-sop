@@ -6,7 +6,7 @@
  * player.js, the same player the Listen page uses.
  */
 import { sameEq, formatDb } from "./src/listen.js?v=925c7ca6";
-import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=f81cbfc4";
+import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=04922556";
 
 const body = document.getElementById("sim-body");
 const eq = { mine: FLAT, start: FLAT };

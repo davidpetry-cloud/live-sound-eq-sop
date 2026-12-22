@@ -1,8 +1,8 @@
-/* The sound player on the Listen page and the strip simulator.
+/* The sound player on the Listen page, the strip simulator and the channel list.
  *
- * Both pages carry the same controls (Play, what to hear, source, level match,
- * volume, meter) under the same ids, and this file runs them, so the two pages
- * can't drift apart. The page owns the EQ and says what it is through eqOf().
+ * All three carry the same controls (Play, what to hear, source, level match,
+ * volume, meter) under the same ids, and this file runs them, so they can't
+ * drift apart. The page owns the EQ and says what it is through eqOf().
  * Three rules shape it:
  *   - No sound until the person presses Play. The audio context is only made
  *     when they press it (or choose a file, which it must decode), and it is
@@ -43,8 +43,9 @@ export const player = {
 const state = player;
 
 /* What the page tells the player: the EQ each path is heard with, whether
-   yours differs from the starting point, and what to redraw on a change. */
-let page = { eqOf: () => FLAT, changed: () => false, onChange() {} };
+   yours differs from the starting point, and what to redraw on a change,
+   and what to do when play starts or stops. */
+let page = { eqOf: () => FLAT, changed: () => false, onChange() {}, onTransport() {} };
 const eqOf = (path) => (path === "flat" ? FLAT : page.eqOf(path));
 
 /* ---------- Audio graph ----------
@@ -233,7 +234,7 @@ async function play() {
   renderTransport();
 }
 
-function stop() {
+export function stop() {
   stopSource();
   state.playing = false;
   renderTransport();
@@ -291,6 +292,7 @@ function renderTransport() {
   const btn = $("ls-play");
   btn.dataset.playing = String(state.playing);
   $("ls-play-label").textContent = state.playing ? "Stop" : "Play";
+  page.onTransport(state.playing);
   const how = { mine: "through your EQ", start: "through the starting point", flat: "flat" }[state.path];
   if (!state.playing) { announce(`Stopped. Set to play ${how}.`); return; }
   const what = state.source === "pink" ? "pink noise"

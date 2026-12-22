@@ -63,7 +63,7 @@ describe("every page keeps a strict content security policy", () => {
 });
 
 describe("scripts keep to what the policy allows", () => {
-  const scripts = ["app.js", "listen.js", "player.js", "strip-sound.js", "theme.js", "strip.js"];
+  const scripts = ["app.js", "listen.js", "player.js", "eq-controls.js", "strip-sound.js", "list-sound.js", "theme.js", "strip.js"];
   for (const file of scripts) {
     it(`${file} sets no style attributes and builds no code from text`, async () => {
       const js = await read(file);

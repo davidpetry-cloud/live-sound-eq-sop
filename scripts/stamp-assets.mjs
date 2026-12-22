@@ -33,7 +33,8 @@ const MODULE_SOURCES = {
   "./src/reference.js": "src/reference.js",
   "./src/listen.js": "src/listen.js",
   "./vendor/attestation-ledger/index.js": "node_modules/attestation-ledger/src/index.js",
-  "./player.js": "public/player.js"
+  "./player.js": "public/player.js",
+  "./eq-controls.js": "public/eq-controls.js"
 };
 
 const STAMP = "(?:\\?v=[0-9a-f]+)?";
@@ -70,21 +71,25 @@ export async function stampAssets({ check = false } = {}) {
   const appJs = await stampWith(await readFile(join(PUBLIC, "app.js"), "utf8"), IMPORT, (spec) => MODULE_SOURCES[spec]);
   await update("app.js", appJs);
 
-  // player.js first: the two pages that play sound import it by its own stamp.
+  // In import order: each file carries the stamps of the ones it imports.
   const stampJs = async (file, fresh) => {
     const js = await stampWith(await readFile(join(PUBLIC, file), "utf8"), IMPORT, (spec) => MODULE_SOURCES[spec], fresh);
     await update(file, js);
     return js;
   };
   const playerJs = await stampJs("player.js");
-  const listenJs = await stampJs("listen.js", { "public/player.js": playerJs });
-  const stripSoundJs = await stampJs("strip-sound.js", { "public/player.js": playerJs });
+  const withPlayer = { "public/player.js": playerJs };
+  const eqControlsJs = await stampJs("eq-controls.js", withPlayer);
+  const withControls = { ...withPlayer, "public/eq-controls.js": eqControlsJs };
+  const listenJs = await stampJs("listen.js", withControls);
+  const listSoundJs = await stampJs("list-sound.js", withControls);
+  const stripSoundJs = await stampJs("strip-sound.js", withPlayer);
 
   const fontsCss = await stampWith(await readFile(join(PUBLIC, "fonts", "fonts.css"), "utf8"), FONT, (p) => `public/fonts/${p.slice(2)}`);
   await update("fonts/fonts.css", fontsCss);
 
   // Hash these as they should be, which in check mode may not be what is on disk.
-  const fresh = { "public/app.js": appJs, "public/listen.js": listenJs, "public/strip-sound.js": stripSoundJs, "public/fonts/fonts.css": fontsCss };
+  const fresh = { "public/app.js": appJs, "public/listen.js": listenJs, "public/strip-sound.js": stripSoundJs, "public/list-sound.js": listSoundJs, "public/fonts/fonts.css": fontsCss };
   for (const page of PAGES) {
     await update(page, await stampWith(await readFile(join(PUBLIC, page), "utf8"), ASSET, (p) => `public/${p}`, fresh));
   }
