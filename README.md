@@ -66,7 +66,15 @@ Built for reading at the desk, in a dark room or on a phone.
 - **Fair and safe.** Match loudness turns everything down to meet the quietest of the three and never turns anything up. A hard ceiling holds the output at or under −1 dBFS.
 - **Private.** Your changes and your recording stay in the open tab. Nothing is saved or sent, and the SOP's starting points are never altered.
 
-`public/player.js` makes the sound for both this page and the strip simulator, so the two can't drift apart.
+`public/player.js` makes the sound for this page, the strip simulator and the channel list, and `public/eq-controls.js` runs the EQ controls for this page and the channel list, so they can't drift apart.
+
+### In the channel list
+
+Open a channel and press **Hear and adjust** to bring the same player and EQ controls into its card.
+
+- **One at a time.** There is one panel, and it moves to the card that asks for it, so two channels never play at once. Your changes to each channel are kept until the page closes.
+- **The record stays put.** You turn a copy. The card's values, curve and signature never change.
+- **Stop is always in reach.** If Play has scrolled out of view, a **Stop** button floats at the bottom of the window. Closing the card, or filtering it out of the list, stops the sound too.
 
 ## Try it on the Qu-5
 

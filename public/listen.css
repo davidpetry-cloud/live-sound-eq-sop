@@ -50,8 +50,10 @@
   border-radius: 0 0 14px 14px; box-shadow: var(--shadow-lift);
 }
 .ls-hear { border: 0; margin: 0; padding: 0; min-width: 0; }
-/* A focused control is never left behind the bar. */
-html:has(.ls-bar) { scroll-padding-top: 96px; }
+/* A focused control is never left behind the bar. Only counted inside <main>: on
+   the channel list the bar waits outside it until a card asks for it. :where()
+   keeps this rule light, so the strip simulator's own margins still win. */
+html:has(:where(main) .ls-bar) { scroll-padding-top: 96px; }
 
 /* Play is the one big control. It changes its word as well as its icon. */
 .ls-play {
@@ -186,12 +188,12 @@ html:has(.ls-bar) { scroll-padding-top: 96px; }
   .ls-hear { flex: 1 1 100%; }
   .ls-seg { display: grid; width: 100%; }
   .ls-seg label { padding: 0 6px; gap: 6px; font-size: 0.9375rem; text-align: center; line-height: 1.2; }
-  html:has(.ls-bar) { scroll-padding-top: 130px; }
+  html:has(:where(main) .ls-bar) { scroll-padding-top: 130px; }
 }
 /* A short window (a phone on its side, or a page zoomed far in) needs the room. */
 @media (max-height: 30em) {
   .ls-bar { position: static; border-radius: 14px; }
-  html:has(.ls-bar) { scroll-padding-top: 0; }
+  html:has(:where(main) .ls-bar) { scroll-padding-top: 0; }
 }
 
 /* ----- The same player on the strip simulator (strip.html) ----- */
@@ -226,13 +228,48 @@ html:has(.ls-bar) { scroll-padding-top: 96px; }
   html:has(.sim-bar) { scroll-padding-top: 190px; scroll-padding-bottom: 84px; }
 }
 @media (max-width: 30em) {
-  .sim-bar .ls-long, .sim-bar .ls-seg label::before { display: none; }
-  .sim-bar .ls-short { display: inline; }
+  :is(.sim-bar, .list-sound) .ls-long, :is(.sim-bar, .list-sound) .ls-seg label::before { display: none; }
+  :is(.sim-bar, .list-sound) .ls-short { display: inline; }
 }
 @media (max-width: 56.1875em) and (max-height: 30em) {
   .sim-plot { position: static; }
 }
+
+/* ----- The same player and controls in a channel card (index.html) ----- */
+.list-hint { margin: 0 0 14px; font-size: 1rem; color: var(--t2); }
+.hear .try { cursor: pointer; }
+.hear .try .chev svg { width: 16px; height: 16px; fill: none; transition: rotate .18s; }
+.hear .try[aria-expanded="true"] .chev svg { rotate: 180deg; }
+.list-sound { margin: 14px 0 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.list-sound .ls-bar { margin-bottom: 10px; background: var(--panel2); }
+.list-sound .ls-now { margin-bottom: 12px; }
+.list-sound-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+.list-sound-see { min-width: 0; }
+/* Beside the controls, the curve stays in view while you turn them. Not with
+   the sound settings open: that column can be taller than the window. */
+@media (min-width: 56.25em) and (min-height: 32em) {
+  .list-sound-see:not(:has(.sim-sound[open])) { position: sticky; top: 90px; }
+}
+.list-sound .ls-bands .sim-console-top { margin-top: 0; padding-top: 0; border-top: 0; }
+.list-sound .sim-sound { margin: 12px 0 0; border-top: 1px dashed var(--line); }
+.list-sound .sim-sound-grid { grid-template-columns: minmax(0, 1fr); }
+/* The bar takes the top of the window while its card is open, so the group's
+   banner scrolls away; and a card this tall doesn't lift under the pointer. */
+.group:has(.list-sound) .group-h { position: static; }
+.card:has(.list-sound), .card:has(.list-sound):hover { transform: none; }
+@media (max-width: 56.1875em) {
+  .list-sound-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.ls-play.ls-float {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
+  max-width: calc(100vw - 32px); background: var(--panel); box-shadow: var(--shadow-lift);
+}
+.ls-play.ls-float[hidden] { display: none; }
+@media print {
+  .list-hint, .hear, .ls-play.ls-float { display: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .hear .try .chev svg { transition: none; }
   .ls-play:active { translate: none; }
 }
 @media print {

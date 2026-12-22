@@ -214,17 +214,17 @@ describe("listen page: the page itself", () => {
     const html = await read("public/listen.html");
     const js = await read("public/listen.js");
     const ids = [...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThan(15);
+    expect(ids.length).toBeGreaterThan(8);
     for (const id of ids) expect(html, `#${id}`).toContain(`id="${id}"`);
   });
 });
 
-// The Listen page and the strip simulator share one player, so its promises are
-// checked once in the script and then on both pages' controls.
+// The Listen page, the strip simulator and the channel list share one player, so
+// its promises are checked once in the script and then on every page's controls.
 describe("the shared sound player", () => {
-  const PAGES = [["listen.html", "listen.js"], ["strip.html", "strip-sound.js"]];
+  const PAGES = [["listen.html", "listen.js"], ["strip.html", "strip-sound.js"], ["index.html", "list-sound.js"]];
 
-  it("finds every element it looks up, on both pages", async () => {
+  it("finds every element it looks up, on every page", async () => {
     const js = await read("public/player.js");
     const ids = [...new Set([...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]))];
     expect(ids.length).toBeGreaterThan(15);
@@ -242,7 +242,7 @@ describe("the shared sound player", () => {
     expect(js).toMatch(/function ensureAudio\(\)/);
     expect(js.match(/new AudioContext/g)).toHaveLength(1);
     expect(js.match(/ensureAudio\(\)/g), "the function, play() and chooseFile()").toHaveLength(3);
-    for (const file of ["player.js", "listen.js", "strip-sound.js"]) {
+    for (const file of ["player.js", "eq-controls.js", "listen.js", "strip-sound.js", "list-sound.js"]) {
       const text = await read(`public/${file}`);
       if (file !== "player.js") expect(text, file).not.toMatch(/AudioContext/);
       expect(text, file).not.toMatch(/autoplay/i);
@@ -252,7 +252,7 @@ describe("the shared sound player", () => {
     }
   });
 
-  it("holds the output under a hard ceiling, and starts quiet on both pages", async () => {
+  it("holds the output under a hard ceiling, and starts quiet on every page", async () => {
     const js = await read("public/player.js");
     expect(js).toMatch(/ceiling\.curve = ceilingCurve\(CEILING_DB\)/);
     expect(js).toMatch(/volume\.connect\(ceiling\)/);
@@ -266,6 +266,32 @@ describe("the shared sound player", () => {
       expect(Number(/value="(-?\d+)"/.exec(vol)?.[1]), page).toBeLessThanOrEqual(-24);
       expect(await read(`public/${page}`), page).toMatch(/class="ls-safety"/);
     }
+  });
+
+  it("gives Listen and the channel list the same EQ controls, with the same limits", async () => {
+    const js = await read("public/eq-controls.js");
+    const ids = [...new Set([...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]))];
+    const bands = ["hpf", "hf", "hm", "lm", "lf"].flatMap((b) => [`ls-b-${b}`, `ls-in-${b}`, `ls-d-${b}`]);
+    const sliders = ["ls-hf-db", "ls-hm-hz", "ls-hm-db", "ls-lm-hz", "ls-lm-db", "ls-lf-db"];
+    const pages = [await read("public/listen.html"), await read("public/index.html")];
+    for (const html of pages) {
+      for (const id of [...ids, ...bands, ...sliders]) expect(html.split(`id="${id}"`).length - 1, `#${id}`).toBe(1);
+      for (const id of sliders.filter((x) => x.endsWith("-db"))) {
+        expect(html, id).toMatch(new RegExp(`id="${id}" min="-15" max="15" step="1"`));
+      }
+    }
+  });
+
+  it("gives every card a button for the panel, and follows the cards as they change", async () => {
+    const app = await read("public/app.js"), js = await read("public/list-sound.js"), html = await read("public/index.html");
+    expect(app).toMatch(/data-hear="\$\{esc\(id\)\}" aria-expanded="false" aria-controls="list-sound"/);
+    expect(app.match(/dispatchEvent\(new CustomEvent\("cards"\)\)/g), "after drawing, and after opening or closing one").toHaveLength(2);
+    expect(js).toContain('addEventListener("cards"');
+    const ids = [...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]);
+    for (const id of ids) expect(html, `#${id}`).toContain(`id="${id}"`);
+    // It waits out of sight, outside the list app.js rewrites.
+    expect(html).toMatch(/<div id="list-sound-home" hidden>/);
+    expect(html.indexOf('id="list-sound-home"')).toBeGreaterThan(html.indexOf('id="list"'));
   });
 
   it("gets the simulator's setting from the compiled strip", async () => {

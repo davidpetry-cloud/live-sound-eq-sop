@@ -226,6 +226,8 @@ function cardHTML(ch, status, id, idx) {
   const flag = FLAG ? `<p class="card-flag">${ICON[status]}<span><b>${FLAG[0]}.</b> ${FLAG[1]}</span></p>` : "";
   // The same slug the simulator uses for its #channel links.
   const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  // The button list-sound.js answers: it brings the player and the EQ controls into this card.
+  const hear = `<div class="hear"><button class="try" type="button" data-hear="${esc(id)}" aria-expanded="false" aria-controls="list-sound"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>Hear and adjust ${esc(id)}<span class="chev">${CHEV}</span></button></div>`;
   const tryIt = `<a class="try" href="strip.html#${slug}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 11c2 0 3-4 5-4s2 2 4 2 2-4 3-4"/></svg>Try ${esc(id)} on the strip simulator</a>`;
   const tryQu5 = `<a class="try" href="${esc(qu5Link(ch, status))}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2v12M8 2v12M12 2v12M2.5 10h3M6.5 5h3M10.5 8h3"/></svg>Try ${esc(id)} on the Qu-5 simulator</a>`;
   return `<article class="card ${status}" data-edge="${status}" data-id="${esc(id)}">
@@ -235,7 +237,7 @@ function cardHTML(ch, status, id, idx) {
     </button>
     <div class="strip">${curve(ch.bands, status)}${bandCells(ch.bands)}</div>
     ${flag}
-    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}<div class="tries">${tryIt}${tryQu5}</div></div>
+    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}${hear}<div class="tries">${tryIt}${tryQu5}</div></div>
   </article>`;
 }
 
@@ -271,6 +273,7 @@ function render() {
       <button class="ghost" type="button" id="clearAll">Show all channels</button></div>`;
   }
   list.innerHTML = html;
+  list.dispatchEvent(new CustomEvent("cards"));   // list-sound.js follows its card
   document.getElementById("clearAll")?.addEventListener("click", () => {
     state.filter = "all"; state.query = ""; document.getElementById("q").value = "";
     syncFilters(); render(); document.getElementById("q").focus();
@@ -333,6 +336,7 @@ list.addEventListener("click", e => {
   head.setAttribute("aria-expanded", String(open));
   prov.hidden = !open;
   if (open) state.open.add(card.dataset.id); else state.open.delete(card.dataset.id);
+  list.dispatchEvent(new CustomEvent("cards"));
 });
 
 toggleAllBtn.addEventListener("click", () => {

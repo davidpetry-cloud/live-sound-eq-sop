@@ -41,7 +41,7 @@ export const CHECKS = [
     assert(text.includes("Live Sound EQ SOP"), "title missing");
   }],
   ["page assets serve", async (b) => {
-    for (const p of ["app.js", "app.css", "theme.js", "fonts/fonts.css"]) {
+    for (const p of ["app.js", "list-sound.js", "eq-controls.js", "app.css", "theme.js", "fonts/fonts.css"]) {
       const { res } = await get(b, p);
       assert(res.status === 200, `${p}: ${res.status}`);
     }
