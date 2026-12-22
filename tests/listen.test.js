@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import { allChannels, channelId } from "../src/data.js";
 import { appMaths, FREQS } from "../strip/tool/js_reference.mjs";
 import {
-  startingPoint, nodeSpecs, responseDb, specDb, pinkLoudnessDb, matchGains, toHz, ends,
+  startingPoint, nodeSpecs, responseDb, specDb, pinkLoudnessDb, matchLevels, toHz, ends,
   HPF_Q_DB, SAMPLE_RATE, describeBands, channelSlug, trustText, BANDS, toneLoudnessDb, BASS_HARMONICS,
-  ceilingCurve, CEILING_DB, formatHz, qu5Link, QU5_URL
+  ceilingCurve, CEILING_DB, formatHz, qu5Link, QU5_URL,
+  heardEq, sameEq, sweepSteps, nearestStep, formatSweep, LM_HZ, HM_HZ
 } from "../src/listen.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -97,10 +98,61 @@ describe("listen page: a fair, safe A/B", () => {
 
   it("only ever turns a path down, never up", () => {
     for (const c of allChannels()) {
-      const g = matchGains(pinkLoudnessDb(nodeSpecs(startingPoint(c.bands))));
-      expect(g.eqDb, channelId(c)).toBeLessThanOrEqual(0);
-      expect(g.flatDb, channelId(c)).toBeLessThanOrEqual(0);
-      expect(Math.min(g.eqDb, g.flatDb), channelId(c)).toBeGreaterThan(-20);
+      const g = matchLevels({ start: pinkLoudnessDb(nodeSpecs(startingPoint(c.bands))), flat: 0 });
+      expect(g.start, channelId(c)).toBeLessThanOrEqual(0);
+      expect(g.flat, channelId(c)).toBeLessThanOrEqual(0);
+      expect(Math.min(g.start, g.flat), channelId(c)).toBeGreaterThan(-20);
+    }
+  });
+
+  it("brings all three to the same loudness, even with every knob full up or full down", () => {
+    for (const db of [-15, 15]) {
+      const you = { hpfIn: true, lf: db, lmHz: 35, lm: db, hmHz: 15000, hm: db, hf: db };
+      const loud = { mine: pinkLoudnessDb(nodeSpecs(you)), start: 1.5, flat: 0 }, g = matchLevels(loud);
+      expect(Math.max(...Object.values(g))).toBe(0);
+      const after = Object.keys(loud).map((k) => loud[k] + g[k]);
+      for (const v of after) expect(v).toBeCloseTo(after[0], 9);
+    }
+  });
+});
+
+describe("listen page: your own EQ", () => {
+  const s = { hpfIn: true, lf: 3, lmHz: 350, lm: -4, hmHz: 3500, hm: 3, hf: 2 };
+
+  it("hears a band that is switched out as no band at all", () => {
+    for (const b of ["lf", "lm", "hm", "hf"]) {
+      expect(nodeSpecs(heardEq(s, { [b]: false }))).toEqual(nodeSpecs(s, { [b]: false }));
+    }
+    expect(heardEq(s)).toEqual(s);
+  });
+
+  it("knows when your EQ sounds the same as the starting point", () => {
+    expect(sameEq(s, { ...s })).toBe(true);
+    expect(sameEq(s, { ...s, lm: -3 })).toBe(false);
+    expect(sameEq(s, { ...s, hmHz: 3150 })).toBe(false);
+    expect(sameEq({ ...s, hm: 0 }, { ...s, hm: 0, hmHz: 3150 })).toBe(true);
+  });
+
+  it("sweeps in small even steps that land on every starting point and panel mark", () => {
+    for (const [range, key] of [[LM_HZ, "lmHz"], [HM_HZ, "hmHz"]]) {
+      const starts = allChannels().map((c) => startingPoint(c.bands)[key]), steps = sweepSteps(range, starts);
+      expect(steps[0]).toBe(range.min);
+      expect(steps.at(-1)).toBe(range.max);
+      for (const f of starts) expect(steps[nearestStep(steps, f)]).toBe(f);
+      steps.slice(1).forEach((f, i) => {
+        expect(f).toBeGreaterThan(steps[i]);
+        expect(Math.log2(f / steps[i])).toBeLessThan(1 / 8);
+      });
+      // Every step reads differently, so a turn of the control always shows.
+      expect(new Set(steps.map(formatSweep)).size).toBe(steps.length);
+    }
+  });
+
+  it("gives every control on the page a name, and a slider for each knob on the console", async () => {
+    const html = await readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "public/listen.html"), "utf8");
+    for (const id of ["ls-hf-db", "ls-hm-hz", "ls-hm-db", "ls-lm-hz", "ls-lm-db", "ls-lf-db"]) {
+      expect(html).toMatch(new RegExp(`<input type="range" id="${id}"`));
+      expect(html).toContain(`<label for="${id}">`);
     }
   });
 });
