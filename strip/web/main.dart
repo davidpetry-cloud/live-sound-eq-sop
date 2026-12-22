@@ -36,7 +36,12 @@ extension type Window._(JSObject _) implements JSObject {
   external Location get location;
   external History get history;
   external Storage get localStorage;
+  external MediaQueryList matchMedia(String query);
   external void addEventListener(String type, JSFunction listener);
+}
+
+extension type MediaQueryList._(JSObject _) implements JSObject {
+  external bool get matches;
 }
 
 extension type Location._(JSObject _) implements JSObject {
@@ -169,6 +174,7 @@ class Simulator {
   final Element summary = _el('sim-summary');
   final Element changed = _el('sim-changed');
   final Element reset = _el('sim-reset');
+  final Element body = _el('sim-body');
   final Element hpf = _el('hpf');
   final Element hpfState = _el('hpf-state');
   final Field hf = _field('hf-gain'), lf = _field('lf-gain');
@@ -288,11 +294,22 @@ class Simulator {
     edits[channel.slug] = s;
     _controls();
     _draw();
+    _publish();
     if (!quiet) {
       final text = _countText();
       if (changed.textContent != text) changed.textContent = text;
     }
   }
+
+  /// Hands the strip to public/strip-sound.js, which plays it: the starting
+  /// point first, because the setting is the one the player listens for.
+  void _publish() {
+    body.setAttribute('data-start', _json(channel.start));
+    body.setAttribute('data-setting', _json(strip));
+  }
+
+  static String _json(Strip s) => '{"hpfIn":${s.hpfIn},"hf":${s.hf},"hmHz":${s.hmHz},"hm":${s.hm},'
+      '"lmHz":${s.lmHz},"lm":${s.lm},"lf":${s.lf}}';
 
   // ---- The words beside the controls ----
 
@@ -412,9 +429,10 @@ class Simulator {
 
   void _draw() {
     final w = math.max(220, plot.clientWidth).toDouble();
-    // Below 600px the plot pins above the controls, so it may go as short
-    // as 140px and leave the knobs room on a phone.
-    final h = (w * 0.48).clamp(w < 600 ? 140.0 : 200.0, 320.0);
+    // In one column (the same width as in strip.css) the plot pins above the
+    // controls, so it stays short and leaves the knobs room.
+    final pinned = window.matchMedia('(max-width: 56.1875em)').matches;
+    final h = (w * 0.48).clamp(140.0, pinned ? 168.0 : 320.0);
     const l = 40.0, r = 10.0, t = 10.0, b = 28.0;
     final pw = w - l - r, ph = h - t - b;
     double x(double f) => l + math.log(f / _fLo) / math.log(_fHi / _fLo) * pw;
