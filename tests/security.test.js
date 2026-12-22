@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFile, readdir } from "node:fs/promises";
-import { join, dirname } from "node:path";
+import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,6 +84,24 @@ describe("security.txt", () => {
     expect(expires, "an Expires line").toBeTruthy();
     expect(new Date(expires).getTime(), "Expires is a date in the future; renew security.txt").toBeGreaterThan(Date.now());
     expect(txt).toMatch(/^Canonical: https:\/\//m);
+  });
+
+  // The publish step leaves hidden files out unless told otherwise, which kept this file off the live site.
+  it("is included when the site is published", async () => {
+    const yml = await readFile(join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+    const step = /uses: actions\/upload-pages-artifact@[^\n]*\n([^]*?)(?=\n {6}- |\n {2}\S|$)/.exec(yml)?.[1];
+    expect(step, "pages.yml uploads the site").toBeTruthy();
+    expect(step).toMatch(/^\s+path: public$/m);
+    expect(step, "without this, security.txt is not published").toMatch(/^\s+include-hidden-files: true$/m);
+  });
+
+  it("is the only hidden file in public, so nothing else is published by accident", async () => {
+    const hidden = (await readdir(PUBLIC, { recursive: true, withFileTypes: true }))
+      .filter((f) => f.isFile())
+      .map((f) => relative(PUBLIC, join(f.parentPath, f.name)).split(sep).join("/"))
+      // macOS adds .DS_Store to folders; .gitignore keeps it out of the repository, so it can't be published.
+      .filter((f) => /(^|\/)\./.test(f) && !f.endsWith("/.DS_Store") && f !== ".DS_Store");
+    expect(hidden).toEqual([".well-known/security.txt"]);
   });
 });
 
