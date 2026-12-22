@@ -9,8 +9,8 @@ import { allChannels, CONSOLE } from "./src/data.js?v=dd90de13";
 import {
   BANDS, startingPoint, nodeSpecs, responseDb, logFreqs, formatDb, formatHz, describeBands, heardEq, sameEq,
   sweepSteps, nearestStep, formatSweep, toHz, LM_HZ, HM_HZ
-} from "./src/listen.js?v=925c7ca6";
-import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=04922556";
+} from "./src/listen.js?v=400eeb8b";
+import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=ebeb07b9";
 
 const $ = (id) => document.getElementById(id);
 const MINUS = "−";

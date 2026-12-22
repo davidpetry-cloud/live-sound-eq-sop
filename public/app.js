@@ -2,7 +2,7 @@ import { GROUPS, allChannels, channelId, toHz, CONSOLE } from "./src/data.js?v=d
 import { resolveStatus, daysRemaining, STATUS, SOURCE, tally } from "./vendor/attestation-ledger/index.js?v=cb92bb90";
 import { AUX_CONSOLE, BUSES, SEND_RULES, FX_OPTIONS, MONITOR_RINGOUT, BASIS } from "./src/auxes.js?v=f0d02bfb";
 import { bassNotes, LOW_END_RING } from "./src/reference.js?v=11bf0e01";
-import { qu5Link } from "./src/listen.js?v=925c7ca6";
+import { qu5Link, wz4Link } from "./src/listen.js?v=400eeb8b";
 
 /* ---------- Shared vocabulary: one name, one shape, one colour per state ---------- */
 const ORDER = ["attested", "proposed", "expired", "rejected"];
@@ -229,6 +229,7 @@ function cardHTML(ch, status, id, idx) {
   // The button list-sound.js answers: it brings the player and the EQ controls into this card.
   const hear = `<div class="hear"><button class="try" type="button" data-hear="${esc(id)}" aria-expanded="false" aria-controls="list-sound"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>Hear and adjust ${esc(id)}<span class="chev">${CHEV}</span></button></div>`;
   const tryIt = `<a class="try" href="strip.html#${slug}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 11c2 0 3-4 5-4s2 2 4 2 2-4 3-4"/></svg>Try ${esc(id)} on the strip simulator</a>`;
+  const tryWz4 = `<a class="try" href="${esc(wz4Link(ch, status))}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 8l3-3.5"/></svg>Try ${esc(id)} on the MixWizard WZ4</a>`;
   const tryQu5 = `<a class="try" href="${esc(qu5Link(ch, status))}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2v12M8 2v12M12 2v12M2.5 10h3M6.5 5h3M10.5 8h3"/></svg>Try ${esc(id)} on the Qu-5 simulator</a>`;
   return `<article class="card ${status}" data-edge="${status}" data-id="${esc(id)}">
     <button class="card-head" type="button" aria-expanded="${open}" aria-controls="${pid}">
@@ -237,7 +238,7 @@ function cardHTML(ch, status, id, idx) {
     </button>
     <div class="strip">${curve(ch.bands, status)}${bandCells(ch.bands)}</div>
     ${flag}
-    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}${hear}<div class="tries">${tryIt}${tryQu5}</div></div>
+    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}${hear}<div class="tries">${tryIt}${tryWz4}${tryQu5}</div></div>
   </article>`;
 }
 

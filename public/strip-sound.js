@@ -5,8 +5,8 @@
  * starting point as data-start. This file reads the two and hands them to
  * player.js, the same player the Listen page uses.
  */
-import { sameEq, formatDb } from "./src/listen.js?v=925c7ca6";
-import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=04922556";
+import { sameEq, formatDb } from "./src/listen.js?v=400eeb8b";
+import { player, notes, FLAT, startPlayer, setPath, update } from "./player.js?v=ebeb07b9";
 
 const body = document.getElementById("sim-body");
 const eq = { mine: FLAT, start: FLAT };

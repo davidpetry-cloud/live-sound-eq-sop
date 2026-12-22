@@ -17,7 +17,7 @@ import { bassNotes } from "./src/reference.js?v=11bf0e01";
 import {
   SAMPLE_RATE, BASS_HARMONICS, nodeSpecs, CEILING_DB, ceilingCurve, pinkLoudnessDb, toneLoudnessDb,
   matchLevels, dbToGain, formatDb, HPF_HZ, HPF_Q_DB, LF_SHELF_HZ, HF_SHELF_HZ, PEAK_Q
-} from "./src/listen.js?v=925c7ca6";
+} from "./src/listen.js?v=400eeb8b";
 
 const $ = (id) => document.getElementById(id);
 const MINUS = "−";

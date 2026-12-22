@@ -9,8 +9,8 @@
  */
 import { allChannels } from "./src/data.js?v=dd90de13";
 import { resolveStatus } from "./vendor/attestation-ledger/index.js?v=cb92bb90";
-import { channelLabel, channelSlug, rangesOf, trustText, STATUS_LABEL } from "./src/listen.js?v=925c7ca6";
-import { loadChannel, startControls } from "./eq-controls.js?v=576e4940";
+import { channelLabel, channelSlug, rangesOf, trustText, STATUS_LABEL } from "./src/listen.js?v=400eeb8b";
+import { loadChannel, startControls } from "./eq-controls.js?v=67892e0b";
 
 const $ = (id) => document.getElementById(id);
 

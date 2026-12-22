@@ -76,9 +76,14 @@ Open a channel and press **Hear and adjust** to bring the same player and EQ con
 - **The record stays put.** You turn a copy. The card's values, curve and signature never change.
 - **Stop is always in reach.** If Play has scrolled out of view, a **Stop** button floats at the bottom of the window. Closing the card, or filtering it out of the list, stops the sound too.
 
-## Try it on the Qu-5
+## Try it on a whole desk
 
-Each channel's details also have a **Try … on the Qu-5 simulator** button. It opens the [Qu-5 training simulator](https://davidpetry-cloud.github.io/signal-path/library/qu-5.html) with that channel's high-pass switch and four EQ bands loaded, and its status shown. The values travel after the `#` in the address, which browsers never send to a server. The simulator checks each one and refuses the whole link if any is unknown or out of range. A new channel here also needs an entry in the simulator's list; until then its link is refused.
+Each channel's details also have two buttons that open a desk simulator with that channel's high-pass switch and four EQ bands loaded, and its status shown:
+
+- **Try … on the MixWizard WZ4** opens the [MixWizard WZ4 16:2 desk](https://davidpetry-cloud.github.io/signal-path/library/wz4-16-2.html). By the two user guides its HPF and EQ match the WZ3's, so the numbers carry straight over.
+- **Try … on the Qu-5 simulator** opens the [Qu-5 training simulator](https://davidpetry-cloud.github.io/signal-path/library/qu-5.html).
+
+The values travel after the `#` in the address, which browsers never send to a server. Each simulator checks every one and refuses the whole link if any is unknown or out of range. A new channel here also needs an entry in both simulators' lists; until then its links are refused.
 
 ## Current ledger
 
