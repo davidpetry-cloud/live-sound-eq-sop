@@ -240,6 +240,21 @@ export const channelLabel = (c) => (c.variant ? `${c.name} (${c.variant})` : c.n
 export const channelSlug = (c) =>
   channelLabel(c).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+/** The Qu-5 training simulator, which opens with one channel's starting point loaded. */
+export const QU5_URL = "https://davidpetry-cloud.github.io/signal-path/library/qu-5.html";
+
+/**
+ * A link that puts this record on the Qu-5 simulator. The values follow the #,
+ * which browsers never send to a server. The simulator checks every one and
+ * refuses the whole link if any is unknown or out of range.
+ */
+export function qu5Link(c, status) {
+  const s = startingPoint(c.bands);
+  const q = [["sop", channelSlug(c)], ["st", status], ["hpf", s.hpfIn ? "in" : "out"],
+    ["lf", s.lf], ["lmf", s.lmHz], ["lm", s.lm], ["hmf", s.hmHz], ["hm", s.hm], ["hf", s.hf]];
+  return `${QU5_URL}#${q.map(([k, v]) => `${k}=${v}`).join("&")}`;
+}
+
 /** Band keys whose record gives a range, with the range as written. */
 export function rangesOf(b) {
   const out = {};

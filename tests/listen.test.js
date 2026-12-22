@@ -7,7 +7,7 @@ import { appMaths, FREQS } from "../strip/tool/js_reference.mjs";
 import {
   startingPoint, nodeSpecs, responseDb, specDb, pinkLoudnessDb, matchGains, toHz, ends,
   HPF_Q_DB, SAMPLE_RATE, describeBands, channelSlug, trustText, BANDS, toneLoudnessDb, BASS_HARMONICS,
-  ceilingCurve, CEILING_DB, formatHz
+  ceilingCurve, CEILING_DB, formatHz, qu5Link, QU5_URL
 } from "../src/listen.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -189,5 +189,43 @@ describe("listen page: the page itself", () => {
     const vol = /<input type="range" id="ls-vol"[^>]*>/.exec(html)?.[0] ?? "";
     expect(Number(/max="(-?\d+)"/.exec(vol)?.[1])).toBeLessThanOrEqual(-6);
     expect(Number(/value="(-?\d+)"/.exec(vol)?.[1])).toBeLessThanOrEqual(-24);
+  });
+});
+
+/* The simulator refuses a whole link if one value is unknown or out of range,
+   so every channel has to stay inside the limits it documents. */
+describe("the link to the Qu-5 simulator", () => {
+  const read = (c, status = "attested") => {
+    const url = new URL(qu5Link(c, status));
+    return { url, q: Object.fromEntries(new URLSearchParams(url.hash.slice(1))) };
+  };
+
+  it("stays on this account's own site, with every value after the #", () => {
+    for (const c of allChannels()) {
+      const { url } = read(c);
+      expect(url.origin + url.pathname).toBe(QU5_URL);
+      expect(url.search).toBe("");
+      expect(url.hash.length).toBeLessThanOrEqual(200);
+    }
+  });
+
+  it("carries each channel's own starting point, inside the simulator's limits", () => {
+    for (const c of allChannels()) {
+      const { q } = read(c), s = startingPoint(c.bands);
+      expect(Object.keys(q)).toEqual(["sop", "st", "hpf", "lf", "lmf", "lm", "hmf", "hm", "hf"]);
+      expect(q.sop).toBe(channelSlug(c));
+      expect(q.hpf).toBe(c.bands.hpf.toLowerCase());
+      expect([+q.lf, +q.lmf, +q.lm, +q.hmf, +q.hm, +q.hf]).toEqual([s.lf, s.lmHz, s.lm, s.hmHz, s.hm, s.hf]);
+      for (const k of ["lf", "lmf", "lm", "hmf", "hm", "hf"]) expect(q[k], `${q.sop} ${k}`).toMatch(/^-?\d{1,5}(\.\d{1,2})?$/);
+      for (const k of ["lf", "lm", "hm", "hf"]) expect(Math.abs(+q[k])).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it("carries the channel's status, so an unverified one says so there too", () => {
+    for (const st of ["attested", "proposed", "expired", "rejected"]) expect(read(allChannels()[0], st).q.st).toBe(st);
+  });
+
+  it("gives every channel its own ID", () => {
+    expect(new Set(allChannels().map(channelSlug)).size).toBe(allChannels().length);
   });
 });

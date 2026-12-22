@@ -56,6 +56,10 @@ Built for reading at the desk, in a dark room or on a phone.
 - **Private.** Your settings live in the open tab only. Nothing is saved or sent; the address bar keeps just the channel's name.
 - **Built in Dart.** The source is in `strip/` (`lib/eq.dart` holds the filter maths). `sh strip/build.sh` tests it and compiles it to `public/strip.js`, which is committed, so the Pages build needs no Dart SDK. The Dart filters match the channel cards' curves in `public/app.js` within 0.01 dB; `strip/tool/js_reference.mjs` takes reference values from `app.js` itself, and `npm test` fails if they drift.
 
+## Try it on the Qu-5
+
+Each channel's details also have a **Try … on the Qu-5 simulator** button. It opens the [Qu-5 training simulator](https://davidpetry-cloud.github.io/signal-path/library/qu-5.html) with that channel's high-pass switch and four EQ bands loaded, and its status shown. The values travel after the `#` in the address, which browsers never send to a server. The simulator checks each one and refuses the whole link if any is unknown or out of range. A new channel here also needs an entry in the simulator's list; until then its link is refused.
+
 ## Current ledger
 
 27 attested · 16 proposed · 1 lapsed · 1 rejected

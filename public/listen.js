@@ -18,7 +18,7 @@ import {
   SAMPLE_RATE, BANDS, BASS_HARMONICS, startingPoint, activeBands, nodeSpecs, responseDb,
   logFreqs, CEILING_DB, ceilingCurve, pinkLoudnessDb, toneLoudnessDb, matchGains, dbToGain, formatDb, formatHz,
   describeBands, channelLabel, channelSlug, rangesOf, trustText, STATUS_LABEL
-} from "./src/listen.js?v=2956f9de";
+} from "./src/listen.js?v=debb68c6";
 
 const $ = (id) => document.getElementById(id);
 const MINUS = "−";

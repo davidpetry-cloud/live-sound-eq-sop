@@ -2,6 +2,7 @@ import { GROUPS, allChannels, channelId, toHz, CONSOLE } from "./src/data.js?v=d
 import { resolveStatus, daysRemaining, STATUS, SOURCE, tally } from "./vendor/attestation-ledger/index.js?v=cb92bb90";
 import { AUX_CONSOLE, BUSES, SEND_RULES, FX_OPTIONS, MONITOR_RINGOUT, BASIS } from "./src/auxes.js?v=f0d02bfb";
 import { bassNotes, LOW_END_RING } from "./src/reference.js?v=11bf0e01";
+import { qu5Link } from "./src/listen.js?v=debb68c6";
 
 /* ---------- Shared vocabulary: one name, one shape, one colour per state ---------- */
 const ORDER = ["attested", "proposed", "expired", "rejected"];
@@ -226,6 +227,7 @@ function cardHTML(ch, status, id, idx) {
   // The same slug the simulator uses for its #channel links.
   const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const tryIt = `<a class="try" href="strip.html#${slug}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 11c2 0 3-4 5-4s2 2 4 2 2-4 3-4"/></svg>Try ${esc(id)} on the strip simulator</a>`;
+  const tryQu5 = `<a class="try" href="${esc(qu5Link(ch, status))}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2v12M8 2v12M12 2v12M2.5 10h3M6.5 5h3M10.5 8h3"/></svg>Try ${esc(id)} on the Qu-5 simulator</a>`;
   return `<article class="card ${status}" data-edge="${status}" data-id="${esc(id)}">
     <button class="card-head" type="button" aria-expanded="${open}" aria-controls="${pid}">
       <span class="nm">${esc(ch.name)}${ch.variant ? ` <span class="var">· ${esc(ch.variant)}</span>` : ""}${pad}</span>
@@ -233,7 +235,7 @@ function cardHTML(ch, status, id, idx) {
     </button>
     <div class="strip">${curve(ch.bands, status)}${bandCells(ch.bands)}</div>
     ${flag}
-    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}${tryIt}</div>
+    <div class="prov" id="${pid}"${open ? "" : " hidden"}>${provenance(ch, status)}${mic}<div class="tries">${tryIt}${tryQu5}</div></div>
   </article>`;
 }
 
