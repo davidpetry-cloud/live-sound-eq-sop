@@ -2,7 +2,7 @@ import { GROUPS, allChannels, channelId, toHz, CONSOLE } from "./src/data.js?v=d
 import { resolveStatus, daysRemaining, STATUS, SOURCE, tally } from "./vendor/attestation-ledger/index.js?v=cb92bb90";
 import { AUX_CONSOLE, BUSES, SEND_RULES, FX_OPTIONS, MONITOR_RINGOUT, BASIS } from "./src/auxes.js?v=f0d02bfb";
 import { bassNotes, LOW_END_RING } from "./src/reference.js?v=11bf0e01";
-import { qu5Link } from "./src/listen.js?v=debb68c6";
+import { qu5Link } from "./src/listen.js?v=925c7ca6";
 
 /* ---------- Shared vocabulary: one name, one shape, one colour per state ---------- */
 const ORDER = ["attested", "proposed", "expired", "rejected"];

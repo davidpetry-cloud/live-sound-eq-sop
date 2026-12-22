@@ -179,15 +179,68 @@ export function toneLoudnessDb(specs, f0, harmonics = BASS_HARMONICS) {
 export const dbToGain = (db) => 10 ** (db / 20);
 
 /**
- * Level matching for a fair A/B. Louder nearly always sounds better, so the
- * louder of the two paths is turned down to meet the quieter one. Neither
- * path is ever turned up: matching can only make the page quieter.
+ * Level matching for a fair comparison. Louder nearly always sounds better,
+ * so every path is turned down to meet the quietest one. None is ever turned
+ * up: matching can only make the page quieter. Takes how loud each path is
+ * against flat, { flat: 0, start: 1.5, … }, and gives each one's gain in dB.
  */
-export function matchGains(loudnessDb) {
-  return loudnessDb > 0
-    ? { eqDb: -loudnessDb, flatDb: 0 }
-    : { eqDb: 0, flatDb: loudnessDb };
+export function matchLevels(loudness) {
+  const quietest = Math.min(...Object.values(loudness));
+  return Object.fromEntries(Object.entries(loudness).map(([k, db]) => [k, quietest - db || 0]));
 }
+
+/**
+ * The setting that is really heard: a gain band switched out does nothing, so
+ * it is the same as that band at 0 dB. The HPF's own switch is s.hpfIn.
+ */
+export function heardEq(s, on = {}) {
+  const g = (band) => (on[band] === false ? 0 : s[band]);
+  return { ...s, lf: g("lf"), lm: g("lm"), hm: g("hm"), hf: g("hf") };
+}
+
+/** Whether two settings sound the same. A flat band's frequency makes no difference. */
+export function sameEq(a, b) {
+  const key = (s) => [s.hpfIn, s.lf, s.lm && s.lmHz, s.lm, s.hm && s.hmHz, s.hm, s.hf].join();
+  return key(a) === key(b);
+}
+
+/** Marks printed round the WZ3's sweep knobs, and the third-octave centres. */
+const LANDMARKS = [
+  35, 45, 70, 180, 250, 400, 1000, 500, 700, 3000, 4000, 6000, 15000,
+  40, 50, 63, 80, 100, 125, 160, 200, 315, 630, 800,
+  1250, 1600, 2000, 2500, 3150, 5000, 6300, 8000, 10000, 12500
+];
+
+/** The resolution a panel reading has: 1 Hz below 100 Hz, up to 500 Hz above 10 kHz. */
+function roundHz(hz) {
+  const step = hz < 100 ? 1 : hz < 1000 ? 5 : hz < 2000 ? 50 : hz < 10000 ? 100 : 500;
+  return Math.round(hz / step) * step;
+}
+
+/**
+ * A sweep slider's steps, low to high: the same ones the strip simulator uses
+ * (strip/lib/sweep.dart). About a 24th of an octave each, with the panel's
+ * marks and any `extra` values always among them.
+ */
+export function sweepSteps({ min, max }, extra = []) {
+  const fixed = [...new Set([min, max, ...[...LANDMARKS, ...extra].filter((f) => f >= min && f <= max)])];
+  const n = Math.round(Math.log2(max / min) * 24), steps = new Set(fixed);
+  for (let i = 1; i < n; i++) {
+    const f = roundHz(min * (max / min) ** (i / n));
+    if (fixed.every((x) => Math.abs(Math.log2(f / x)) > 1 / 48)) steps.add(f);
+  }
+  return [...steps].sort((a, b) => a - b);
+}
+
+/** The step nearest hz, measured in octaves. */
+export function nearestStep(steps, hz) {
+  let best = 0;
+  steps.forEach((f, i) => { if (Math.abs(Math.log(f / hz)) < Math.abs(Math.log(steps[best] / hz))) best = i; });
+  return best;
+}
+
+/** A sweep's reading, exact enough to tell neighbouring steps apart: "3.15 kHz". */
+export const formatSweep = (hz) => (hz < 1000 ? `${Math.round(hz)} Hz` : `${Number((hz / 1000).toFixed(2))} kHz`);
 
 const MINUS = "−";
 

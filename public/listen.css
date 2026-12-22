@@ -43,8 +43,17 @@
 .ls-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .ls-player { display: grid; gap: 16px; align-content: start; }
 
+/* ----- Play and compare: stays in view while the controls below are turned ----- */
+.ls-bar {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  margin: 0 0 18px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--ui-edge);
+  border-radius: 0 0 14px 14px; box-shadow: var(--shadow-lift);
+}
+.ls-hear { border: 0; margin: 0; padding: 0; min-width: 0; }
+/* A focused control is never left behind the bar. */
+html:has(.ls-bar) { scroll-padding-top: 96px; }
+
 /* Play is the one big control. It changes its word as well as its icon. */
-.ls-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .ls-play {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-width: 132px; min-height: 52px; padding: 0 22px; border-radius: 999px; cursor: pointer;
@@ -57,7 +66,7 @@
 .ls-play[data-playing="true"] .i-stop { display: inline; }
 .ls-play[data-playing="true"] { background: transparent; color: var(--text); border-color: var(--ui-edge); box-shadow: inset 0 2px 5px oklch(0 0 0 / .25); }
 .ls-play:active { translate: 0 1px; }
-.ls-now { font-size: 1rem; color: var(--t2); min-height: 1.5em; flex: 1 1 14rem; }
+.ls-now { font-size: 1rem; color: var(--t2); min-height: 1.5em; }
 
 .ls-field { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
 .ls-field legend { padding: 0; margin-bottom: 8px; font-size: 1rem; font-weight: 600; color: var(--t2); }
@@ -66,7 +75,7 @@
 .ls-hint { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--t2); }
 
 /* A/B: two halves of one switch, each a 44px target. */
-.ls-seg { display: inline-grid; grid-template-columns: 1fr 1fr; width: fit-content; border: 1px solid var(--ui-edge); border-radius: 12px; overflow: hidden; }
+.ls-seg { display: inline-grid; grid-template-columns: repeat(3, auto); width: fit-content; border: 1px solid var(--ui-edge); border-radius: 12px; overflow: hidden; }
 .ls-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ls-seg label {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
@@ -159,21 +168,34 @@
 .ls-band { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .ls-band label { min-height: 44px; padding: 9px 0 4px; cursor: pointer; line-height: 1.4; }
 .ls-band-name { font-weight: 600; color: var(--text); }
-.ls-band-desc { display: block; font-size: 0.9375rem; color: var(--t2); font-variant-numeric: tabular-nums lining-nums; }
-.ls-band input:disabled, .ls-band input:disabled + label { cursor: not-allowed; }
-.ls-band input:disabled + label .ls-band-name { color: var(--t2); }
-#ls-all:disabled { opacity: .55; cursor: default; }
+.ls-band-in { margin-left: 6px; padding: 1px 8px; border: 1px solid var(--ui-edge); border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--t2); }
+.ls-band-desc { font-size: 0.9375rem; line-height: 1.4; color: var(--t2); font-variant-numeric: tabular-nums lining-nums; }
+.ls-band-desc.moved { color: var(--text); font-weight: 500; }
+.ls-switches .knob-body { gap: 6px; }
+.ls-switches .ctl + .ctl { margin-top: 8px; }
+#ls-reset { min-height: 44px; }
+#ls-reset[aria-disabled="true"] { opacity: .6; cursor: default; }
 
 @media (max-width: 56.1875em) {
   .ls-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40em) {
   .ls-sub { margin-left: 8px; }
-  .ls-seg { width: 100%; }
+  .ls-bar { padding: 8px 10px; gap: 8px; }
+  .ls-bar .ls-play { flex: 1 1 100%; min-height: 44px; }
+  .ls-hear { flex: 1 1 100%; }
+  .ls-seg { display: grid; width: 100%; }
+  .ls-seg label { padding: 0 6px; gap: 6px; font-size: 0.9375rem; text-align: center; line-height: 1.2; }
+  html:has(.ls-bar) { scroll-padding-top: 130px; }
+}
+/* A short window (a phone on its side, or a page zoomed far in) needs the room. */
+@media (max-height: 30em) {
+  .ls-bar { position: static; border-radius: 14px; }
+  html:has(.ls-bar) { scroll-padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ls-play:active { translate: none; }
 }
 @media print {
-  .ls-player, .ls-safety, .ls-bands .sim-console-top, #ls-all { display: none !important; }
+  .ls-player, .ls-safety, .ls-bar, .ls-bands .sim-console-top { display: none !important; }
 }

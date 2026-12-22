@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=6d1f899d">
 <link rel="stylesheet" href="app.css?v=3b246ea5">
 <link rel="stylesheet" href="strip.css?v=14c0efd7">
-<link rel="stylesheet" href="listen.css?v=7ad413ba">
+<link rel="stylesheet" href="listen.css?v=8bf3f559">
 </head>
 <body class="sim-page">
 <a class="skip" href="#listen">Skip to the player</a>
@@ -66,8 +66,8 @@
         <p class="guide-lead">Hear what a channel's EQ starting point does to a sound, compared with no EQ at all. Three steps:</p>
         <ol class="guide-steps">
           <li><strong>Pick a channel</strong> below, such as KICK or LEAD VOCAL.</li>
-          <li><strong>Press Play</strong>, then switch <em>Hear</em> between <em>Starting point</em> and <em>Flat</em> a few times. Listen for what changes: more or less boom, mud, bite or air.</li>
-          <li><strong>Switch one band out at a time</strong> under <em>What the EQ does</em> to hear the part each knob plays.</li>
+          <li><strong>Press Play</strong>, then switch between <em>Starting point</em> and <em>Flat</em> a few times. Listen for what changes: more or less boom, mud, bite or air.</li>
+          <li><strong>Change the EQ while it plays.</strong> Move any control under <em>Shape the EQ</em> and you hear it straight away as <em>Your EQ</em>. Compare it with the other two. <em>Back to starting point</em> undoes your changes.</li>
         </ol>
 
         <details class="sim-why guide-more">
@@ -79,6 +79,8 @@
             <dd>The settings this SOP suggests for the channel before soundcheck. They get you close quickly; your ears and the room decide the rest.</dd>
             <dt>Flat</dt>
             <dd>The EQ doing nothing: the sound exactly as it came in. It's the "before" to compare with.</dd>
+            <dt>Your EQ</dt>
+            <dd>Your own version. It begins as a copy of the starting point and changes as you move the controls. It lasts until you pick another channel or leave the page.</dd>
             <dt>Match loudness</dt>
             <dd>Louder almost always sounds "better", which fools everyone. Leave this on and the page evens out the volume, so you judge the tone and not the level.</dd>
             <dt>Pink noise</dt>
@@ -95,8 +97,8 @@
           <summary>For engineers: what's under the hood</summary>
           <ul class="guide-tech">
             <li><strong>Curves:</strong> Web Audio biquads set to the WZ3 channel EQ, computed the same way the channel cards draw them. HPF fixed at 80 Hz, 12 dB/octave, in or out; LF shelf at 80 Hz; LM peak sweeps 35 Hz–1 kHz; HM peak sweeps 500 Hz–15 kHz, both at Q 1.8; HF shelf at 12 kHz; ±15 dB per band.</li>
-            <li><strong>Signal path:</strong> source → starting point or flat → volume (−60 to −6 dB, starts at −30 dB) → hard ceiling at −1 dBFS → output. Switching paths or bands crossfades in about 12 ms, so there are no clicks.</li>
-            <li><strong>Loudness match:</strong> worked out from the curve, not measured from the output. For pink noise it is the power average of the response at 480 log-spaced points from 20 Hz to 20 kHz; for the bass note it uses the tone's harmonics. Only the louder side is turned down; nothing is boosted. For your own file it uses the pink-noise figure, so it can be off a little.</li>
+            <li><strong>Signal path:</strong> source → your EQ, starting point or flat → volume (−60 to −6 dB, starts at −30 dB) → hard ceiling at −1 dBFS → output. Switching paths and moving controls glide with a 12 ms time constant, so there are no clicks. Gains step in 1 dB; sweeps step in about a 24th of an octave and land on the panel's printed marks.</li>
+            <li><strong>Loudness match:</strong> worked out from the curve, not measured from the output. For pink noise it is the power average of the response at 480 log-spaced points from 20 Hz to 20 kHz; for the bass note it uses the tone's harmonics. Everything is turned down to meet the quietest of the three; nothing is boosted. For your own file it uses the pink-noise figure, so it can be off a little.</li>
             <li><strong>Sources:</strong> pink noise is a 10-second loop (Paul Kellet's filter) at −20 dBFS RMS. Your recording is turned down to −20 dBFS RMS if it's hotter, never up. WAV, MP3 or M4A up to 60 MB, decoded on this device and never uploaded.</li>
             <li><strong>Limits:</strong> this is the shape of the EQ, not the console. It doesn't model the analogue circuit, pot tapers or your mic, PA and room, and headphones and speakers will differ. Use it to learn what each band does and to compare by ear, then set final values at the desk.</li>
           </ul>
@@ -123,27 +125,33 @@
         </div>
       </section>
 
+      <div class="ls-bar" role="group" aria-label="Play and compare">
+        <button class="ls-play" type="button" id="ls-play">
+          <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 3.5v11l9-5.5z"/></svg>
+          <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="1.5"/></svg>
+          <span id="ls-play-label">Play</span>
+        </button>
+        <fieldset class="ls-hear">
+          <legend class="sr">Hear</legend>
+          <div class="ls-seg">
+            <input type="radio" name="ls-path" id="ls-path-mine" value="mine">
+            <label for="ls-path-mine">Your EQ</label>
+            <input type="radio" name="ls-path" id="ls-path-start" value="start" checked>
+            <label for="ls-path-start">Starting point</label>
+            <input type="radio" name="ls-path" id="ls-path-flat" value="flat">
+            <label for="ls-path-flat">Flat</label>
+          </div>
+        </fieldset>
+      </div>
+
       <div class="sim-grid ls-grid">
         <section class="sim-panel ls-player" aria-labelledby="ls-player-h">
-          <h2 class="sim-h" id="ls-player-h">Hear it</h2>
+          <h2 class="sim-h" id="ls-player-h">Sound</h2>
+          <p class="ls-now" id="ls-now" role="status">Stopped.</p>
 
-          <div class="ls-transport">
-            <button class="ls-play" type="button" id="ls-play">
-              <svg class="i-play" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 3.5v11l9-5.5z"/></svg>
-              <svg class="i-stop" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="1.5"/></svg>
-              <span id="ls-play-label">Play</span>
-            </button>
-            <p class="ls-now" id="ls-now" role="status">Stopped.</p>
-          </div>
 
           <fieldset class="ls-field">
-            <legend>Hear</legend>
-            <div class="ls-seg">
-              <input type="radio" name="ls-path" id="ls-path-eq" value="eq" checked>
-              <label for="ls-path-eq">Starting point</label>
-              <input type="radio" name="ls-path" id="ls-path-flat" value="flat">
-              <label for="ls-path-flat">Flat</label>
-            </div>
+            <legend>Level</legend>
             <div class="ls-check">
               <input type="checkbox" id="ls-match" checked aria-describedby="ls-match-note">
               <label for="ls-match">Match loudness</label>
@@ -203,34 +211,90 @@
         </section>
 
         <section class="sim-panel ls-bands" aria-labelledby="ls-bands-h">
-          <h2 class="sim-h" id="ls-bands-h">What the EQ does</h2>
+          <h2 class="sim-h" id="ls-bands-h">Shape the EQ</h2>
           <div class="ls-plot">
             <svg id="ls-curve" width="100%" height="220" viewBox="0 0 600 220" fill="none" role="img" aria-labelledby="ls-bands-h ls-curve-desc" focusable="false" preserveAspectRatio="none"></svg>
           </div>
           <ul class="sim-legend">
             <li><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-live" d="M1 4h26"/></svg>What you hear</li>
-            <li id="ls-legend-full"><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-start" d="M1 4h26"/></svg>Full starting point</li>
+            <li id="ls-legend-full"><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-start" d="M1 4h26"/></svg>Starting point</li>
             <li id="ls-legend-note" hidden><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" aria-hidden="true"><path class="lg-note" d="M14 0v8"/></svg><span id="ls-legend-note-text">Note</span></li>
           </ul>
           <p class="ls-curve-desc" id="ls-curve-desc"></p>
 
           <div class="sim-console-top">
-            <h3 class="ls-h3" id="ls-sw-h">Switch bands in and out</h3>
-            <button class="ghost" type="button" id="ls-all">All bands in</button>
+            <h3 class="ls-h3" id="ls-sw-h">Controls, top to bottom as on the strip</h3>
+            <button class="ghost" type="button" id="ls-reset" aria-disabled="true">Back to starting point</button>
           </div>
           <ol class="knobs ls-switches" aria-labelledby="ls-sw-h">
             <li class="knob hpf"><span class="pill" aria-hidden="true">HPF</span>
-              <div class="ls-band"><input type="checkbox" id="ls-b-hpf" aria-describedby="ls-d-hpf"><label for="ls-b-hpf"><span class="sr">HPF </span><span class="ls-band-name">High-pass filter</span> <span class="ls-band-desc" id="ls-d-hpf"></span></label></div></li>
+              <div class="knob-body">
+                <div class="ls-band"><input type="checkbox" id="ls-b-hpf" aria-describedby="ls-d-hpf"><label for="ls-b-hpf"><span class="sr">HPF </span><span class="ls-band-name">High-pass filter, 80 Hz</span> <span class="ls-band-in" id="ls-in-hpf" aria-hidden="true"></span></label></div>
+                <p class="ls-band-desc" id="ls-d-hpf"></p>
+              </div>
+            </li>
             <li class="knob hf"><span class="pill" aria-hidden="true">HF</span>
-              <div class="ls-band"><input type="checkbox" id="ls-b-hf" aria-describedby="ls-d-hf"><label for="ls-b-hf"><span class="sr">HF </span><span class="ls-band-name">High shelf</span> <span class="ls-band-desc" id="ls-d-hf"></span></label></div></li>
+              <div class="knob-body">
+                <div class="ls-band"><input type="checkbox" id="ls-b-hf" aria-describedby="ls-d-hf"><label for="ls-b-hf"><span class="sr">HF </span><span class="ls-band-name">High shelf, 12 kHz</span> <span class="ls-band-in" id="ls-in-hf" aria-hidden="true"></span></label></div>
+                <div class="ctl">
+                  <label for="ls-hf-db"><span class="sr">HF </span>Gain</label>
+                  <output class="val" id="ls-hf-db-out" for="ls-hf-db"></output>
+                  <input type="range" id="ls-hf-db" min="-15" max="15" step="1" value="0" aria-describedby="ls-d-hf">
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
+                </div>
+                <p class="ls-band-desc" id="ls-d-hf"></p>
+              </div>
+            </li>
             <li class="knob hm"><span class="pill" aria-hidden="true">HM</span>
-              <div class="ls-band"><input type="checkbox" id="ls-b-hm" aria-describedby="ls-d-hm"><label for="ls-b-hm"><span class="sr">HM </span><span class="ls-band-name">High mid</span> <span class="ls-band-desc" id="ls-d-hm"></span></label></div></li>
+              <div class="knob-body">
+                <div class="ls-band"><input type="checkbox" id="ls-b-hm" aria-describedby="ls-d-hm"><label for="ls-b-hm"><span class="sr">HM </span><span class="ls-band-name">High mid</span> <span class="ls-band-in" id="ls-in-hm" aria-hidden="true"></span></label></div>
+                <div class="ctl">
+                  <label for="ls-hm-hz"><span class="sr">HM </span>Frequency</label>
+                  <output class="val" id="ls-hm-hz-out" for="ls-hm-hz"></output>
+                  <input type="range" id="ls-hm-hz" min="0" max="100" step="1" value="50" aria-describedby="ls-d-hm">
+                  <span class="ticks" id="ls-hm-hz-ticks" aria-hidden="true"></span>
+                </div>
+                <div class="ctl">
+                  <label for="ls-hm-db"><span class="sr">HM </span>Gain</label>
+                  <output class="val" id="ls-hm-db-out" for="ls-hm-db"></output>
+                  <input type="range" id="ls-hm-db" min="-15" max="15" step="1" value="0" aria-describedby="ls-d-hm">
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
+                </div>
+                <p class="ls-band-desc" id="ls-d-hm"></p>
+              </div>
+            </li>
             <li class="knob lm"><span class="pill" aria-hidden="true">LM</span>
-              <div class="ls-band"><input type="checkbox" id="ls-b-lm" aria-describedby="ls-d-lm"><label for="ls-b-lm"><span class="sr">LM </span><span class="ls-band-name">Low mid</span> <span class="ls-band-desc" id="ls-d-lm"></span></label></div></li>
+              <div class="knob-body">
+                <div class="ls-band"><input type="checkbox" id="ls-b-lm" aria-describedby="ls-d-lm"><label for="ls-b-lm"><span class="sr">LM </span><span class="ls-band-name">Low mid</span> <span class="ls-band-in" id="ls-in-lm" aria-hidden="true"></span></label></div>
+                <div class="ctl">
+                  <label for="ls-lm-hz"><span class="sr">LM </span>Frequency</label>
+                  <output class="val" id="ls-lm-hz-out" for="ls-lm-hz"></output>
+                  <input type="range" id="ls-lm-hz" min="0" max="100" step="1" value="50" aria-describedby="ls-d-lm">
+                  <span class="ticks" id="ls-lm-hz-ticks" aria-hidden="true"></span>
+                </div>
+                <div class="ctl">
+                  <label for="ls-lm-db"><span class="sr">LM </span>Gain</label>
+                  <output class="val" id="ls-lm-db-out" for="ls-lm-db"></output>
+                  <input type="range" id="ls-lm-db" min="-15" max="15" step="1" value="0" aria-describedby="ls-d-lm">
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
+                </div>
+                <p class="ls-band-desc" id="ls-d-lm"></p>
+              </div>
+            </li>
             <li class="knob lf"><span class="pill" aria-hidden="true">LF</span>
-              <div class="ls-band"><input type="checkbox" id="ls-b-lf" aria-describedby="ls-d-lf"><label for="ls-b-lf"><span class="sr">LF </span><span class="ls-band-name">Low shelf</span> <span class="ls-band-desc" id="ls-d-lf"></span></label></div></li>
+              <div class="knob-body">
+                <div class="ls-band"><input type="checkbox" id="ls-b-lf" aria-describedby="ls-d-lf"><label for="ls-b-lf"><span class="sr">LF </span><span class="ls-band-name">Low shelf, 80 Hz</span> <span class="ls-band-in" id="ls-in-lf" aria-hidden="true"></span></label></div>
+                <div class="ctl">
+                  <label for="ls-lf-db"><span class="sr">LF </span>Gain</label>
+                  <output class="val" id="ls-lf-db-out" for="ls-lf-db"></output>
+                  <input type="range" id="ls-lf-db" min="-15" max="15" step="1" value="0" aria-describedby="ls-d-lf">
+                  <span class="ticks gain-ticks" aria-hidden="true"><span class="p0">−15</span><span class="p50">0</span><span class="p100">+15</span></span>
+                </div>
+                <p class="ls-band-desc" id="ls-d-lf"></p>
+              </div>
+            </li>
           </ol>
-          <p class="sim-fine">Switch one band out to hear what it was doing. A flat band does nothing, so it can't be switched. To change the values themselves, <a id="ls-strip" href="strip.html">open this channel in the strip simulator</a>.</p>
+          <p class="sim-fine">Moving a control switches you to Your EQ. Untick a band to hear the EQ without it. Your changes stay on this page: they don't alter the SOP's starting point. To see them laid out as a console strip, <a id="ls-strip" href="strip.html">open this channel in the strip simulator</a>, which starts from the starting point.</p>
           <p class="sim-fine">These are the console's EQ curves, computed the way the channel cards draw them. A browser can't be the WZ3's analogue circuit, your mic or your PA, so learn the shape here and let the room decide.</p>
         </section>
       </div>
@@ -244,6 +308,6 @@
   </footer>
 </div>
 
-<script type="module" src="listen.js?v=f2530ade"></script>
+<script type="module" src="listen.js?v=88279c25"></script>
 </body>
 </html>

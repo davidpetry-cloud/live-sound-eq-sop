@@ -15,10 +15,11 @@ import { allChannels, CONSOLE } from "./src/data.js?v=dd90de13";
 import { resolveStatus } from "./vendor/attestation-ledger/index.js?v=cb92bb90";
 import { bassNotes } from "./src/reference.js?v=11bf0e01";
 import {
-  SAMPLE_RATE, BANDS, BASS_HARMONICS, startingPoint, activeBands, nodeSpecs, responseDb,
-  logFreqs, CEILING_DB, ceilingCurve, pinkLoudnessDb, toneLoudnessDb, matchGains, dbToGain, formatDb, formatHz,
-  describeBands, channelLabel, channelSlug, rangesOf, trustText, STATUS_LABEL
-} from "./src/listen.js?v=debb68c6";
+  SAMPLE_RATE, BANDS, BASS_HARMONICS, startingPoint, nodeSpecs, responseDb,
+  logFreqs, CEILING_DB, ceilingCurve, pinkLoudnessDb, toneLoudnessDb, matchLevels, dbToGain, formatDb, formatHz,
+  describeBands, channelLabel, channelSlug, rangesOf, trustText, STATUS_LABEL, heardEq, sameEq, sweepSteps, nearestStep,
+  formatSweep, toHz, LM_HZ, HM_HZ, HPF_HZ, HPF_Q_DB, LF_SHELF_HZ, HF_SHELF_HZ, PEAK_Q
+} from "./src/listen.js?v=925c7ca6";
 
 const $ = (id) => document.getElementById(id);
 const MINUS = "−";
@@ -32,8 +33,9 @@ const notes = bassNotes(CONSOLE);
 const state = {
   channel: null,
   start: null,                   // startingPoint() of the channel
-  on: Object.fromEntries(BANDS.map((b) => [b, true])),
-  path: "eq",                    // "eq" or "flat"
+  eq: null,                      // your EQ: a copy of start that the controls change
+  on: { hf: true, hm: true, lm: true, lf: true },   // your bands in or out; the HPF's switch is eq.hpfIn
+  path: "start",                 // "mine", "start" or "flat"
   match: true,
   source: "pink",
   noteIndex: Math.max(0, notes.findIndex((n) => n.note === "E1")),
@@ -42,10 +44,22 @@ const state = {
   playing: false
 };
 
+/** The three things to compare, as the settings each one is heard with. */
+const FLAT = { hpfIn: false, hf: 0, hmHz: 3000, hm: 0, lmHz: 300, lm: 0, lf: 0 };
+const mine = () => heardEq(state.eq, state.on);
+const eqOf = (path) => (path === "mine" ? mine() : path === "start" ? state.start : FLAT);
+const PATHS = ["mine", "start", "flat"];
+const PATH_NAME = { mine: "Your EQ", start: "The starting point", flat: "Flat" };
+const changed = () => !sameEq(state.eq, state.start) || Object.values(state.on).includes(false);
+
 /* ---------- Audio graph ----------
-   source → bus ─┬→ [HPF → LF → LM → HM → HF] → route ─→ eqGain ─┐
-                 └──────────────────────────────────── flatGain ─┴→ volume
-   volume → ceiling (nothing past −1 dBFS) → analyser → speakers */
+   source → bus ─┬→ strip (your EQ) ────────→ gain ─┐
+                 ├→ strip (starting point) ─→ gain ─┤
+                 └──────────────────────────→ gain ─┴→ volume
+   volume → ceiling (nothing past −1 dBFS) → analyser → speakers
+   Every strip keeps its filters, so a control only glides their values:
+   nothing is rebuilt while you listen, and a band at 0 dB passes the sound
+   through untouched. */
 let audio = null;
 
 function ensureAudio() {
@@ -57,8 +71,7 @@ function ensureAudio() {
   if (!ctx) return null;
 
   const bus = ctx.createGain();
-  const eqGain = ctx.createGain();
-  const flatGain = ctx.createGain();
+  const gains = Object.fromEntries(PATHS.map((k) => [k, ctx.createGain()]));
   const volume = ctx.createGain();
   // The ceiling stops anything above −1 dBFS. No oversampling: its smoothing
   // filters can ring a little past the curve's limit.
@@ -68,14 +81,14 @@ function ensureAudio() {
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 2048;
 
-  bus.connect(flatGain).connect(volume);
-  eqGain.connect(volume);
+  const strips = { mine: makeStrip(ctx, bus, gains.mine), start: makeStrip(ctx, bus, gains.start) };
+  bus.connect(gains.flat);
+  for (const k of PATHS) { gains[k].gain.value = 0; gains[k].connect(volume); }
   volume.connect(ceiling).connect(analyser).connect(ctx.destination);
-  eqGain.gain.value = 0;
-  flatGain.gain.value = 0;
   volume.gain.value = dbToGain(state.volumeDb);
 
-  audio = { ctx, bus, eqGain, flatGain, volume, analyser, route: null, source: null, pink: null, timer: 0 };
+  audio = { ctx, bus, gains, strips, volume, analyser, source: null, pink: null };
+  setStrips();
   const rate = ctx.sampleRate;
   $("ls-rate").textContent = rate === SAMPLE_RATE
     ? ""
@@ -83,51 +96,47 @@ function ensureAudio() {
   return audio;
 }
 
-/** Build the filter chain for the bands that are in, and crossfade to it. */
-function rebuildRoute() {
-  if (!audio) return;
-  const { ctx, bus, eqGain } = audio;
-  const t = ctx.currentTime;
-  const out = ctx.createGain();
-  out.gain.value = 0;
-  let node = bus;
-  const filters = nodeSpecs(state.start, state.on).map((spec) => {
+/** One channel strip: HPF, then LF, LM, HM and HF, as on the console. */
+function makeStrip(ctx, input, output) {
+  const filter = (type, hz, q) => {
     const f = ctx.createBiquadFilter();
-    f.type = spec.type;
-    f.frequency.value = spec.frequency;
-    f.Q.value = spec.Q;
-    f.gain.value = spec.gain;
-    node.connect(f);
-    node = f;
+    f.type = type; f.frequency.value = hz; f.Q.value = q; f.gain.value = 0;
     return f;
-  });
-  node.connect(out).connect(eqGain);
-  out.gain.setTargetAtTime(1, t, RAMP);
-  const old = audio.route;
-  if (old) {
-    old.out.gain.setTargetAtTime(0, t, RAMP);
-    setTimeout(() => {
-      try { bus.disconnect(old.filters[0] ?? old.out); } catch (e) { /* already gone */ }
-      for (const f of old.filters) f.disconnect();
-      old.out.disconnect();
-    }, 200);
-  }
-  audio.route = { filters, out };
+  };
+  // The HPF is a switch, so it fades between filtered and direct.
+  const hpf = filter("highpass", HPF_HZ, HPF_Q_DB), wet = ctx.createGain(), dry = ctx.createGain();
+  wet.gain.value = 0;
+  const lf = filter("lowshelf", LF_SHELF_HZ, 1), lm = filter("peaking", 300, PEAK_Q);
+  const hm = filter("peaking", 3000, PEAK_Q), hf = filter("highshelf", HF_SHELF_HZ, 1);
+  input.connect(hpf).connect(wet).connect(lf);
+  input.connect(dry).connect(lf);
+  lf.connect(lm).connect(hm).connect(hf).connect(output);
+  return (s) => {
+    const t = ctx.currentTime, to = (param, v) => param.setTargetAtTime(v, t, RAMP);
+    to(wet.gain, s.hpfIn ? 1 : 0); to(dry.gain, s.hpfIn ? 0 : 1);
+    to(lf.gain, s.lf); to(lm.gain, s.lm); to(hm.gain, s.hm); to(hf.gain, s.hf);
+    to(lm.frequency, s.lmHz); to(hm.frequency, s.hmHz);
+  };
 }
 
-/** How much louder the EQ path is than flat, for the current source. */
-function loudnessDb() {
-  const specs = nodeSpecs(state.start, state.on);
-  if (state.source === "note") return toneLoudnessDb(specs, notes[state.noteIndex].hz);
-  return pinkLoudnessDb(specs);
+function setStrips() {
+  if (!audio) return;
+  for (const k of ["mine", "start"]) audio.strips[k](eqOf(k));
+}
+
+/** How much louder than flat each path is, for the current source. */
+function loudness() {
+  const db = (path) => {
+    const specs = nodeSpecs(eqOf(path));
+    return state.source === "note" ? toneLoudnessDb(specs, notes[state.noteIndex].hz) : pinkLoudnessDb(specs);
+  };
+  return { mine: db("mine"), start: db("start"), flat: 0 };
 }
 
 function setPathGains() {
   if (!audio) return;
-  const g = state.match ? matchGains(loudnessDb()) : { eqDb: 0, flatDb: 0 };
-  const t = audio.ctx.currentTime;
-  audio.eqGain.gain.setTargetAtTime(state.path === "eq" ? dbToGain(g.eqDb) : 0, t, RAMP);
-  audio.flatGain.gain.setTargetAtTime(state.path === "flat" ? dbToGain(g.flatDb) : 0, t, RAMP);
+  const g = state.match ? matchLevels(loudness()) : { mine: 0, start: 0, flat: 0 };
+  for (const k of PATHS) audio.gains[k].gain.setTargetAtTime(state.path === k ? dbToGain(g[k]) : 0, audio.ctx.currentTime, RAMP);
 }
 
 /* ---------- Sources ---------- */
@@ -220,7 +229,6 @@ async function play() {
   if (a.ctx.state !== "running") {
     try { await a.ctx.resume(); } catch (e) { announce("Sound couldn’t start. Try again."); return; }
   }
-  if (!audio.route) rebuildRoute();
   setPathGains();
   startSource();
   state.playing = true;
@@ -298,7 +306,7 @@ const pathOf = (specs) => FREQS.map((f, i) => `${i ? "L" : "M"}${xOf(f).toFixed(
 function drawCurve() {
   const svg = $("ls-curve");
   const full = nodeSpecs(state.start);
-  const heard = state.path === "flat" ? [] : nodeSpecs(state.start, state.on);
+  const heard = nodeSpecs(eqOf(state.path));
   const parts = [];
   for (const f of [50, 200, 500, 2000, 5000]) parts.push(el("line", { class: "g-minor", x1: xOf(f), x2: xOf(f), y1: PAD.t, y2: H - PAD.b }));
   for (const [f, t] of [[100, "100"], [1000, "1k"], [10000, "10k"]]) {
@@ -311,7 +319,7 @@ function drawCurve() {
   }
   parts.push(el("line", { class: "g-zero", x1: PAD.l, x2: W - PAD.r, y1: yOf(0), y2: yOf(0) }));
   parts.push(el("text", { class: "ax", x: PAD.l - 6, y: yOf(0) + 5, "text-anchor": "end" }, "0"));
-  const showFull = state.path === "flat" || BANDS.some((b) => !state.on[b] && activeBands(state.start)[b]);
+  const showFull = !sameEq(eqOf(state.path), state.start);
   if (showFull && full.length) parts.push(el("path", { class: "c-start", d: pathOf(full) }));
   if (state.source === "note") {
     const x = xOf(notes[state.noteIndex].hz);
@@ -326,7 +334,7 @@ function drawCurve() {
   // The same picture in words.
   let words;
   if (state.path === "flat") words = "You are hearing it flat: no EQ.";
-  else if (!heard.length) words = "Every band is out or flat, so this sounds the same as flat.";
+  else if (!heard.length) words = "Every band is out or at 0 dB, so this sounds the same as flat.";
   else {
     // The HPF's roll-off would always be the "deepest cut", so with it in,
     // cuts are read above its corner and the roll-off is named on its own.
@@ -337,39 +345,42 @@ function drawCurve() {
       if (db > hi.db) hi = { db, f };
       if ((!hpf || f >= 160) && db < lo.db) lo = { db, f };
     }
-    const n = heard.length, of = full.length;
+    const n = heard.length;
     const said = [
       hi.db > 0.5 ? `most boost ${formatDb(hi.db)} around ${formatHz(hi.f)}` : "no boost",
       lo.db < -0.5 ? `deepest cut ${formatDb(lo.db)} around ${formatHz(lo.f)}` : "no cut"
     ];
     if (hpf) said.push("low end rolled off below 80 Hz");
-    words = `You are hearing ${n} of ${of} active band${of === 1 ? "" : "s"}: ${said.join("; ")}.`;
+    const who = state.path === "start" ? "the starting point" : changed() ? "your EQ" : "your EQ, which still matches the starting point";
+    words = `You are hearing ${who}, ${n} band${n === 1 ? "" : "s"} working: ${said.join("; ")}.`;
   }
   $("ls-curve-desc").textContent = words;
 }
 
 /* ---------- Rendering the controls ---------- */
-function announce(text) { $("ls-now").textContent = text; }
+function announce(text) { if ($("ls-now").textContent !== text) $("ls-now").textContent = text; }
 
 function renderTransport() {
   const btn = $("ls-play");
   btn.dataset.playing = String(state.playing);
   $("ls-play-label").textContent = state.playing ? "Stop" : "Play";
-  if (!state.playing) { announce("Stopped."); return; }
+  const how = { mine: "through your EQ", start: "through the starting point", flat: "flat" }[state.path];
+  if (!state.playing) { announce(`Stopped. Set to play ${how}.`); return; }
   const what = state.source === "pink" ? "pink noise"
     : state.source === "note" ? `${notes[state.noteIndex].note} on the bass`
     : `your file, ${state.file.name}`;
-  announce(`Playing ${what}, ${state.path === "eq" ? "through the starting point" : "flat"}.`);
+  announce(`Playing ${what}, ${how}.`);
 }
 
 function renderMatchNote() {
-  const db = loudnessDb();
-  const louder = Math.abs(db) < 0.1 ? "about as loud as flat"
-    : `${formatDb(Math.abs(db)).replace("+", "")} ${db > 0 ? "louder" : "quieter"} than flat`;
-  const approx = state.source === "file" ? " (worked out for pink noise; your recording may differ a little)" : "";
-  $("ls-match-note").textContent = state.match
-    ? `The starting point is ${louder}${approx}, so the louder side is turned down to meet the other.`
-    : `Off: the starting point is ${louder}${approx}. Louder nearly always sounds better, so judge with care.`;
+  const l = loudness();
+  const than = (db) => (Math.abs(db) < 0.1 ? "about as loud as flat"
+    : `${formatDb(Math.abs(db)).replace("+", "")} ${db > 0 ? "louder" : "quieter"} than flat`);
+  const lines = ["start", ...(changed() ? ["mine"] : [])].map((k) => `${PATH_NAME[k]} is ${than(l[k])}.`);
+  if (state.source === "file") lines.push("That is worked out for pink noise; your recording may differ a little.");
+  lines.push(state.match ? "The louder ones are turned down to meet the quietest."
+    : "Matching is off, and louder nearly always sounds better, so judge with care. Boosts will get louder.");
+  $("ls-match-note").textContent = lines.join(" ");
 }
 
 function renderNoteInfo() {
@@ -380,15 +391,53 @@ function renderNoteInfo() {
   $("ls-note-info").textContent = parts.join(" ");
 }
 
-function renderBands() {
-  const words = describeBands(state.start), active = activeBands(state.start);
-  for (const b of BANDS) {
-    const box = $(`ls-b-${b}`);
-    box.disabled = !active[b];
-    box.checked = active[b] && state.on[b];
-    $(`ls-d-${b}`).textContent = active[b] ? words[b] : `${words[b]}, nothing to switch`;
+/* The sliders: a gain in dB, or a step along a sweep. */
+const GAIN_BANDS = ["hf", "hm", "lm", "lf"];
+const SWEEPS = {
+  hm: { steps: sweepSteps(HM_HZ, channels.map((c) => startingPoint(c.bands).hmHz)), marks: CONSOLE.hmPanelMarks },
+  lm: { steps: sweepSteps(LM_HZ, channels.map((c) => startingPoint(c.bands).lmHz)), marks: CONSOLE.lmPanelMarks }
+};
+
+function setSlider(id, value, text, from) {
+  const r = $(id), pos = (v) => ((v - Number(r.min)) / (Number(r.max) - Number(r.min))) * 100;
+  if (r.value !== String(value)) r.value = String(value);
+  r.setAttribute("aria-valuetext", text);
+  $(`${id}-out`).textContent = text;
+  r.style.setProperty("--a", `${Math.min(pos(from), pos(value))}%`);
+  r.style.setProperty("--b", `${Math.max(pos(from), pos(value))}%`);
+}
+
+function drawTicks() {
+  for (const [b, { steps, marks }] of Object.entries(SWEEPS)) {
+    $(`ls-${b}-hz`).max = String(steps.length - 1);
+    let last = -1;
+    $(`ls-${b}-hz-ticks`).replaceChildren(...marks.map((m, i) => {
+      const t = document.createElement("span"), at = nearestStep(steps, toHz(m)) / (steps.length - 1);
+      t.textContent = m.replace(" Hz", "");
+      t.style.setProperty("--p", String(at));
+      // On a narrow screen a mark too close to its neighbour keeps its line and loses its number.
+      if (i && i < marks.length - 1 && (at - last < 0.13 || 1 - at < 0.13)) t.className = "minor"; else last = at;
+      return t;
+    }));
   }
-  $("ls-all").disabled = BANDS.every((b) => !active[b] || state.on[b]);
+}
+
+function renderBands() {
+  const was = describeBands(state.start), e = state.eq, st = state.start;
+  $("ls-b-hpf").checked = e.hpfIn;
+  for (const b of GAIN_BANDS) {
+    $(`ls-b-${b}`).checked = state.on[b];
+    setSlider(`ls-${b}-db`, e[b], formatDb(e[b]), 0);
+    if (SWEEPS[b]) setSlider(`ls-${b}-hz`, nearestStep(SWEEPS[b].steps, e[`${b}Hz`]), formatSweep(e[`${b}Hz`]), 0);
+  }
+  for (const b of BANDS) {
+    const isIn = b === "hpf" ? e.hpfIn : state.on[b];
+    const moved = b === "hpf" ? e.hpfIn !== st.hpfIn : !isIn || e[b] !== st[b] || (SWEEPS[b] && e[`${b}Hz`] !== st[`${b}Hz`]);
+    $(`ls-in-${b}`).textContent = isIn ? "In" : "Out";
+    $(`ls-d-${b}`).textContent = `Starting point: ${was[b].charAt(0).toLowerCase()}${was[b].slice(1)}${moved ? ". Changed" : ""}`;
+    $(`ls-d-${b}`).classList.toggle("moved", Boolean(moved));
+  }
+  $("ls-reset").setAttribute("aria-disabled", String(!changed()));
 }
 
 function renderTrust() {
@@ -423,12 +472,36 @@ function selectChannel(slug, { push = true } = {}) {
   const c = channels.find((x) => x.slug === slug) ?? channels[0];
   state.channel = c;
   state.start = startingPoint(c.bands);
-  for (const b of BANDS) state.on[b] = true;
+  startAgain();
   $("ls-channel").value = c.slug;
   if (push) history.replaceState(null, "", `${location.pathname}${location.search}#${c.slug}`);
-  if (audio) { rebuildRoute(); setPathGains(); }
+  setPath("start");
+  setStrips();
+  setPathGains();
   renderAll();
-  if (state.playing) renderTransport();
+  renderTransport();
+}
+
+/** Your EQ goes back to a copy of the starting point, every band in. */
+function startAgain() {
+  state.eq = { ...state.start };
+  for (const b of GAIN_BANDS) state.on[b] = true;
+}
+
+function setPath(path) {
+  state.path = path;
+  $(`ls-path-${path}`).checked = true;
+}
+
+/** After any change to your EQ: hear it, whatever was playing before. */
+function eqChanged() {
+  setPath("mine");
+  setStrips();
+  setPathGains();
+  renderBands();
+  renderMatchNote();
+  drawCurve();
+  renderTransport();
 }
 
 function fillPickers() {
@@ -492,7 +565,7 @@ for (const r of document.querySelectorAll('input[name="ls-path"]')) {
     state.path = r.value;
     setPathGains();
     drawCurve();
-    if (state.playing) renderTransport();
+    renderTransport();
   });
 }
 $("ls-match").addEventListener("change", (e) => {
@@ -522,23 +595,19 @@ $("ls-note").addEventListener("change", (e) => {
 });
 $("ls-file").addEventListener("change", (e) => chooseFile(e.target.files?.[0]));
 
-for (const b of BANDS) {
-  $(`ls-b-${b}`).addEventListener("change", (e) => {
-    state.on[b] = e.target.checked;
-    rebuildRoute();
-    setPathGains();
-    renderBands();
-    renderMatchNote();
-    drawCurve();
+$("ls-b-hpf").addEventListener("change", (e) => { state.eq.hpfIn = e.target.checked; eqChanged(); });
+for (const b of GAIN_BANDS) {
+  $(`ls-b-${b}`).addEventListener("change", (e) => { state.on[b] = e.target.checked; eqChanged(); });
+  // Moving a band that is out puts it back in, so you always hear what you move.
+  $(`ls-${b}-db`).addEventListener("input", (e) => { state.eq[b] = Number(e.target.value); state.on[b] = true; eqChanged(); });
+  if (SWEEPS[b]) $(`ls-${b}-hz`).addEventListener("input", (e) => {
+    state.eq[`${b}Hz`] = SWEEPS[b].steps[Number(e.target.value)]; state.on[b] = true; eqChanged();
   });
 }
-$("ls-all").addEventListener("click", () => {
-  for (const b of BANDS) state.on[b] = true;
-  rebuildRoute();
-  setPathGains();
-  renderBands();
-  renderMatchNote();
-  drawCurve();
+$("ls-reset").addEventListener("click", () => {
+  if (!changed()) return;
+  startAgain();
+  eqChanged();
 });
 
 function renderVolume() {
@@ -573,6 +642,7 @@ modeBtn.addEventListener("click", () => {
 /* ---------- Start ---------- */
 applyMode(document.documentElement.getAttribute("data-mode") || "dark");
 fillPickers();
+drawTicks();
 $("ls-vol").value = String(state.volumeDb);
 renderVolume();
 selectChannel(decodeURIComponent(location.hash.slice(1)), { push: false });
