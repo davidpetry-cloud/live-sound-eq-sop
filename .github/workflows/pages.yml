@@ -46,6 +46,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: public
+          include-hidden-files: true
 
   deploy:
     name: Publish
