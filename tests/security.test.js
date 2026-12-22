@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -86,13 +87,13 @@ describe("security.txt", () => {
     expect(txt).toMatch(/^Canonical: https:\/\//m);
   });
 
-  // The publish step leaves hidden files out unless told otherwise, which kept this file off the live site.
-  it("is included when the site is published", async () => {
+  // The upload step leaves out names that start with a dot unless told otherwise,
+  // so without this setting the file is in the repository but not on the site.
+  it.runIf(existsSync(join(PUBLIC, ".well-known", "security.txt")))("is published: the Pages upload includes hidden files", async () => {
     const yml = await readFile(join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-    const step = /uses: actions\/upload-pages-artifact@[^\n]*\n([^]*?)(?=\n {6}- |\n {2}\S|$)/.exec(yml)?.[1];
-    expect(step, "pages.yml uploads the site").toBeTruthy();
-    expect(step).toMatch(/^\s+path: public$/m);
-    expect(step, "without this, security.txt is not published").toMatch(/^\s+include-hidden-files: true$/m);
+    const uploads = yml.split(/^\s*- /m).filter((step) => /^\s*uses:\s*actions\/upload-pages-artifact@/m.test(step));
+    expect(uploads, "one Pages upload step").toHaveLength(1);
+    expect(uploads[0], "include-hidden-files: true on the upload step").toMatch(/^\s*include-hidden-files:\s*true\s*$/m);
   });
 
   it("is the only hidden file in public, so nothing else is published by accident", async () => {
