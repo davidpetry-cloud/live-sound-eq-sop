@@ -3,18 +3,18 @@ Third-party notices
 
 The Live Sound EQ SOP's own code and content are licensed as described in
 LICENSE (MIT). The site also includes the third-party components below, which
-keep their own licences. Those licences apply only to these components.
+keep their own licenses. Those licenses apply only to these components.
 
 
 Fonts: SIL Open Font License 1.1
 --------------------------------
 
-Served from fonts/. The full licence text for each family is in that folder.
+Served from fonts/. The full license text for each family is in that folder.
 
   Outfit               Copyright 2021 The Outfit Project Authors              fonts/OFL-outfit.txt
   Cormorant Garamond   Copyright 2015 The Cormorant Project Authors           fonts/OFL-cormorant-garamond.txt
 
-The OFL lets the fonts be bundled with software as long as the licence comes
+The OFL lets the fonts be bundled with software as long as the license comes
 with them and the fonts are not sold on their own.
 
 
@@ -23,7 +23,7 @@ Dart SDK runtime: BSD 3-Clause
 
 strip.js is compiled from this repository's Dart code (strip/) with the Dart
 SDK's `dart compile js`. The output includes parts of the Dart runtime and core
-libraries, under this licence:
+libraries, under this license:
 
 Copyright 2012, the Dart project authors.
 
@@ -57,7 +57,16 @@ Packages by the same author
 ---------------------------
 
 attestation-ledger, the engine both SOPs depend on, is published by David
-Petry under the MIT licence (see LICENSE), the same terms as this repository.
+Petry under the MIT license (see LICENSE), the same terms as this repository.
+
+
+Product names
+-------------
+
+Allen & Heath, MixWizard, ZED and Qu belong to their owner. They are used here
+only to say which console the figures are for. This is an unofficial project,
+not made or endorsed by Allen & Heath. No manual text, artwork, photo or logo
+is included.
 
 
 Development tools (not distributed)
